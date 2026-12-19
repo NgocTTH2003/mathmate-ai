@@ -5,165 +5,370 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quản trị | MathMate</title>
 <meta name="theme-color" content="#0E0B26">
+<meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
-
 <link rel="stylesheet" href="assets/css/style.css">
-<meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="assets/css/pages.css">
+<link rel="stylesheet" href="assets/css/admin.css">
 </head>
-<body>
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="index.html" aria-label="MathMate, trang chủ"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l3 7 3-7 5 12"/><path d="M8.5 14h7"/></svg></span>MathMate</a>
-    <nav class="nav-links" aria-label="Điều hướng chính"><a href="index.html">Trang chủ</a><a href="khoa-hoc.html">Khóa học</a><a href="luyen-tap.html">Luyện tập</a><a href="tong-quan.html">Góc học tập</a><button type="button" class="has-soon" data-soon="Không gian giáo viên">Giáo viên<span class="soon soon-corner">Sắp có</span></button></nav>
-    <div class="nav-cta"><a class="btn btn-ghost btn-sm" href="dang-nhap.html">Đăng nhập</a><a class="btn btn-primary btn-sm" href="dang-nhap.html#dang-ky">Tạo tài khoản</a></div>
-    <button class="nav-toggle" type="button" aria-label="Mở menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
-</header>
-<main>
+<body class="adm-body">
 
-<div class="wrap">
-  <!-- ĐĂNG NHẬP ADMIN -->
-  <section class="panel adm-login" id="adm-login">
-    <h1 style="font-size:1.6rem">Trang quản trị</h1>
-    <p>Nhập mật khẩu quản trị để xem báo cáo.</p>
+<!-- ĐĂNG NHẬP -->
+<div class="adm-login-wrap" id="adm-login">
+  <section class="panel adm-login-card">
+    <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l3 7 3-7 5 12"/><path d="M8.5 14h7"/></svg></span>MathMate</a>
+    <h1>Trang quản trị</h1>
+    <p>Đăng nhập với tên <b>admin</b> và mật khẩu quản trị để quản lý người dùng, khóa học và thanh toán.</p>
+    <a class="btn btn-primary btn-block btn-lg" href="dang-nhap.html">Đăng nhập tài khoản admin</a>
+    <div class="adm-or">hoặc nhập mật khẩu ngay tại đây</div>
     <form id="adm-form" novalidate>
+      <input type="hidden" name="username" value="admin" autocomplete="username">
       <div class="field">
         <label for="adm-pw">Mật khẩu quản trị</label>
         <input class="input" id="adm-pw" type="password" autocomplete="current-password" required>
         <span class="error-msg" id="adm-err"></span>
       </div>
-      <button class="btn btn-primary btn-block btn-lg" type="submit">Vào trang quản trị</button>
+      <button class="btn btn-ghost btn-block" type="submit">Đăng nhập quản trị</button>
     </form>
   </section>
+</div>
 
-  <!-- BẢNG ĐIỀU KHIỂN -->
-  <div id="adm-dash" hidden>
-    <div class="adm-head">
-      <div><p class="small" id="adm-updated"></p><h1>Báo cáo hoạt động</h1></div>
-      <div class="adm-tools">
-        <div class="grade-tabs" role="group" aria-label="Khoảng thời gian">
+<!-- KHUNG QUẢN TRỊ -->
+<div class="adm-shell" id="adm-dash" hidden>
+  <aside class="adm-side">
+    <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l3 7 3-7 5 12"/><path d="M8.5 14h7"/></svg></span>MathMate <span class="adm-tag">Quản trị</span></a>
+    <nav class="adm-nav" aria-label="Mục quản trị">
+      <button type="button" data-tab="stats" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>Tổng quan</button>
+      <button type="button" data-tab="orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>Thanh toán<span class="cnt" id="cnt-pending" hidden></span></button>
+      <button type="button" data-tab="users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5a6 6 0 0 1 3.5 5.5"/></svg>Người dùng</button>
+      <button type="button" data-tab="courses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>Khóa học</button>
+    </nav>
+    <div class="adm-side-foot">
+      <a href="index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>Xem trang web</span></a>
+      <div class="adm-me"><span class="avatar">QV</span><div><b id="me-name">Quản trị viên</b><small id="me-mode">Toàn quyền</small></div>
+        <button type="button" id="adm-logout" aria-label="Đăng xuất" title="Đăng xuất"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="adm-main">
+    <header class="adm-top">
+      <div><h1 id="adm-title">Tổng quan</h1><p id="adm-sub">Tình hình học tập và kinh doanh của MathMate</p></div>
+      <div class="adm-tools" id="tools-stats">
+        <div class="seg" role="group" aria-label="Khoảng thời gian">
           <button type="button" data-days="1" aria-pressed="false">Hôm nay</button>
           <button type="button" data-days="7" aria-pressed="false">7 ngày</button>
           <button type="button" data-days="30" aria-pressed="true">30 ngày</button>
           <button type="button" data-days="90" aria-pressed="false">90 ngày</button>
         </div>
-        <button class="btn btn-ghost btn-sm" type="button" id="adm-refresh">Làm mới</button>
-        <button class="btn btn-ghost btn-sm" type="button" id="adm-logout">Thoát</button>
+        <button class="icon-btn" type="button" id="adm-refresh" aria-label="Làm mới" title="Làm mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg></button>
       </div>
-    </div>
-    <div class="kpis" id="kpis"></div>
-    <div class="adm-grid">
-      <section class="panel span-2"><h2>Lượt truy cập theo ngày</h2><div id="daily"></div></section>
-      <section class="panel"><h2>Đăng ký mới</h2><div id="signups"></div></section>
-      <section class="panel"><h2>Bài luyện tập</h2><div id="practice"></div></section>
-      <section class="panel"><h2>Câu sai nhiều nhất</h2><div id="wrong"></div></section>
-      <section class="panel"><h2>Tính năng được mong chờ</h2><p class="muted" style="margin:-8px 0 12px">Số lượt bấm vào mục “Sắp ra mắt”</p><div id="soon"></div></section>
-      <section class="panel"><h2>Trang được xem nhiều</h2><div id="pages"></div></section>
-      <section class="panel span-2"><h2>Hoạt động gần đây</h2><div class="ev-wrap" id="recent"></div></section>
-    </div>
-  </div>
+    </header>
+
+    <!-- TỔNG QUAN -->
+    <section class="adm-tab" id="tab-stats">
+      <button type="button" class="adm-alert" id="pending-alert" hidden>
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+        <span><b id="pending-title"></b><small>Mở ứng dụng ngân hàng để đối chiếu, rồi duyệt để mở khóa học cho người mua.</small></span>
+        <span class="go">Duyệt ngay →</span>
+      </button>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="adm-row r-main">
+        <section class="card">
+          <div class="card-h"><h2>Khách truy cập theo ngày</h2><span id="daily-sum"></span></div>
+          <div id="daily"></div>
+        </section>
+        <section class="card" id="users-card"></section>
+      </div>
+      <div class="adm-row r-four">
+        <section class="card"><div class="card-h"><h2>Bài luyện tập</h2><span>số lượt nộp</span></div><div id="practice"></div></section>
+        <section class="card"><div class="card-h"><h2>Câu sai nhiều nhất</h2><span>số lượt sai</span></div><div id="wrong"></div></section>
+        <section class="card"><div class="card-h"><h2>Trang được xem nhiều</h2><span>lượt xem</span></div><div id="pages"></div></section>
+        <section class="card"><div class="card-h"><h2>Tính năng được mong chờ</h2><span>lượt bấm “Sắp ra mắt”</span></div><div id="soon"></div></section>
+      </div>
+      <section class="card"><div class="card-h"><h2>Hoạt động gần đây</h2><span id="adm-updated"></span></div><div class="tbl-wrap" id="recent"></div></section>
+    </section>
+
+    <!-- THANH TOÁN -->
+    <section class="adm-tab" id="tab-orders" hidden>
+      <div class="adm-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+        <div><b>Cách duyệt an toàn:</b> mở ứng dụng ngân hàng, tìm giao dịch có <b>đúng nội dung chuyển khoản</b> và <b>đúng số tiền</b>. Chỉ bấm “Đã nhận tiền” khi tiền đã vào tài khoản. Đừng tin ảnh chụp màn hình người mua gửi, vì ảnh có thể bị làm giả.</div></div>
+      <div class="adm-bar">
+        <div class="seg" role="group" aria-label="Trạng thái đơn">
+          <button type="button" data-ostatus="pending" aria-pressed="true">Chờ duyệt</button>
+          <button type="button" data-ostatus="paid" aria-pressed="false">Đã nhận tiền</button>
+          <button type="button" data-ostatus="cancelled" aria-pressed="false">Đã hủy</button>
+        </div>
+        <button class="icon-btn" type="button" data-reload="orders" aria-label="Làm mới" title="Làm mới"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8M21 3v5h-5"/></svg></button>
+      </div>
+      <section class="card tbl-wrap" id="orders"></section>
+    </section>
+
+    <!-- NGƯỜI DÙNG -->
+    <section class="adm-tab" id="tab-users" hidden>
+      <div class="adm-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <div><b>Miễn phí toàn bộ:</b> tài khoản được học mọi khóa có phí mà không cần mua. Học sinh và giáo viên là hai loại miễn phí riêng, theo vai trò của tài khoản.</div></div>
+      <form class="adm-bar" id="user-search" role="search">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="user-q" type="search" placeholder="Tìm theo tên hoặc email" aria-label="Tìm người dùng"></label>
+        <button class="btn btn-ghost btn-sm" type="submit">Tìm</button>
+      </form>
+      <section class="card tbl-wrap" id="users"></section>
+    </section>
+
+    <!-- KHÓA HỌC -->
+    <section class="adm-tab" id="tab-courses" hidden>
+      <div class="adm-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
+        <div>Đặt giá <b>0</b> để khóa học miễn phí cho mọi tài khoản. Giá lớn hơn 0 thì tài khoản thường phải mua; tài khoản miễn phí toàn bộ và admin vẫn học được.</div></div>
+      <section class="card tbl-wrap" id="courses"></section>
+    </section>
+  </main>
 </div>
 
-</main>
-<footer class="footer">
-  <div class="wrap">
-    <a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l3 7 3-7 5 12"/><path d="M8.5 14h7"/></svg></span>MathMate</a>
-    <div class="footer-links">
-      <a href="khoa-hoc.html">Khóa học</a>
-      <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
-      <button type="button" data-soon="Chính sách quyền riêng tư">Quyền riêng tư</button>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
-    </div>
-    <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
-  </div>
-</footer>
 <script src="assets/js/app.js"></script>
 <script>
 (function(){
   var KEY='mm_admin_pw',days=30;
-  var PAGES={'/':'Trang chủ','/index':'Trang chủ','/khoa-hoc':'Khóa học','/bai-hoc':'Bài học','/luyen-tap':'Chọn bài luyện tập','/lam-bai':'Làm bài','/tong-quan':'Góc học tập','/dang-nhap':'Đăng nhập'};
+  var PAGES={'/':'Trang chủ','/index':'Trang chủ','/khoa-hoc':'Khóa học','/bai-hoc':'Bài học','/luyen-tap':'Chọn bài luyện tập','/lam-bai':'Làm bài','/tong-quan':'Góc học tập','/dang-nhap':'Đăng nhập','/tai-khoan':'Tài khoản'};
   function pageName(p){p=String(p||'/').replace(/\.html$/,'');return PAGES[p]||p}
   var SET={c1b4:'Bài 4. Phương trình lượng giác cơ bản'};
   var TYPE={page_view:'Xem trang',signup:'Đăng ký',login:'Đăng nhập',practice_submit:'Nộp bài',soon_click:'Bấm “Sắp ra mắt”'};
-  var ROLE={guest:'Khách',student:'Học sinh',teacher:'Giáo viên'};
+  var ROLE={guest:'Khách',student:'Học sinh',teacher:'Giáo viên',admin:'Quản trị viên'};
+  var TITLES={stats:['Tổng quan','Tình hình học tập và kinh doanh của MathMate'],orders:['Thanh toán','Duyệt đơn mua khóa học sau khi tiền đã về tài khoản'],users:['Người dùng','Cấp quyền miễn phí toàn bộ, duyệt tài khoản giáo viên'],courses:['Khóa học','Đặt giá cho từng khóa học']};
+  var ICON={
+    eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    plus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',
+    money:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+    doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    star:'<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    inbox:'<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>'
+  };
+  function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICON[k]+'</svg>'}
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
   function n(v){return (v||0).toLocaleString('vi-VN')}
   function dec(v){return v==null?'–':String(v).replace('.',',')}
+  function vnd(v){return (v||0).toLocaleString('vi-VN')+' đ'}
+  function vt(s){return s?esc(s.slice(11,16)+' · '+s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)):'–'}
+  function empty(msg){return '<div class="empty">'+svg('inbox')+'<span>'+msg+'</span></div>'}
   function pw(){try{return sessionStorage.getItem(KEY)||''}catch(e){return ''}}
   function setPw(v){try{v?sessionStorage.setItem(KEY,v):sessionStorage.removeItem(KEY)}catch(e){}}
+  function isAdminSession(){var u=MM.getUser();return !!(u&&u.role==='admin')}
 
   function api(path,body){
-    return fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Password':pw()},body:JSON.stringify(body||{})})
+    return fetch(path,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Admin-Password':pw()},body:JSON.stringify(body||{})})
       .then(function(r){return r.json().catch(function(){return {}}).then(function(d){if(!r.ok){var e=new Error(d.error||('Lỗi '+r.status));e.status=r.status;throw e}return d})});
   }
-  function show(dash){document.getElementById('adm-login').hidden=dash;document.getElementById('adm-dash').hidden=!dash}
+  function show(dash){
+    document.getElementById('adm-login').hidden=dash;document.getElementById('adm-dash').hidden=!dash;
+    var u=MM.getUser();
+    document.getElementById('me-name').textContent=u&&u.name?u.name:'Quản trị viên';
+    document.getElementById('me-mode').textContent='Toàn quyền';
+  }
+  function onErr(e){
+    if(e.status===401){setPw('');show(false);document.getElementById('adm-err').textContent=isAdminSession()?'Phiên đăng nhập admin đã hết hạn, bạn đăng nhập lại nhé.':'Sai mật khẩu, nhập lại nhé.'}
+    else toast('Có lỗi: '+e.message,'err');
+  }
 
-  function rows(list,label,val,empty){
-    if(!list||!list.length)return '<p class="muted">'+empty+'</p>';
+  // ══ Danh sách xếp hạng có thanh đo ══
+  function rank(list,label,val,emptyMsg,note){
+    if(!list||!list.length)return empty(emptyMsg);
     var max=Math.max.apply(null,list.map(function(x){return x[val]||0}).concat([1]));
-    return '<ul class="rows">'+list.map(function(x){
-      return '<li><span>'+esc(label(x))+'</span><b>'+n(x[val])+'</b><span class="meter"><i style="width:'+Math.round((x[val]||0)/max*100)+'%"></i></span></li>';
+    return '<ul class="rank">'+list.map(function(x){
+      return '<li><span title="'+esc(label(x))+'">'+esc(label(x))+'</span><b>'+n(x[val])+'</b><span class="meter"><i style="width:'+Math.max(2,Math.round((x[val]||0)/max*100))+'%"></i></span>'+(note?'<span class="rk-note">'+note(x)+'</span>':'')+'</li>';
     }).join('')+'</ul>';
   }
 
-  function render(d){
-    var o=d.overview||{};
-    var k=[['Lượt xem trang',n(o.views)],['Khách truy cập',n(o.visitors)],['Đăng ký mới',n(o.signups)],['Lượt nộp bài',n(o.submits)],['Điểm trung bình',dec(o.avg_score)+(o.avg_score!=null?'/10':'')],['Bấm “Sắp ra mắt”',n(o.soon_clicks)]];
-    document.getElementById('kpis').innerHTML=k.map(function(x){return '<div class="panel kpi"><span>'+x[0]+'</span><b>'+x[1]+'</b></div>'}).join('');
-
-    var dl=d.daily||[];
-    if(!dl.length)document.getElementById('daily').innerHTML='<p class="muted">Chưa có lượt truy cập nào trong khoảng này.</p>';
-    else{
-      var mx=Math.max.apply(null,dl.map(function(x){return x.visitors}).concat([1]));
-      document.getElementById('daily').innerHTML='<div class="daily">'+dl.map(function(x){
-        var p=x.d.split('-');
-        return '<div class="col" title="'+p[2]+'/'+p[1]+': '+x.visitors+' khách, '+x.views+' lượt xem"><div class="bar2" style="height:'+Math.round(x.visitors/mx*100)+'%"></div><small>'+p[2]+'/'+p[1]+'</small></div>';
-      }).join('')+'</div><div class="legend-row"><span>Chiều cao cột: số khách truy cập mỗi ngày (rê chuột để xem chi tiết)</span></div>';
+  // ══ Biểu đồ khách truy cập: đủ mọi ngày trong khoảng, ngày không có ai là 0 ══
+  function vnDay(offset){var d=new Date(Date.now()+7*3600e3-offset*86400e3);return d.toISOString().slice(0,10)}
+  function niceMax(v){if(v<=4)return 4;var p=Math.pow(10,Math.floor(Math.log10(v))),f=v/p;return (f<=1?1:f<=2?2:f<=5?5:10)*p}
+  function drawDaily(dl){
+    var map={};(dl||[]).forEach(function(x){map[x.d]=x});
+    var list=[];for(var i=days-1;i>=0;i--){var d=vnDay(i),r=map[d]||{};list.push({d:d,visitors:r.visitors||0,views:r.views||0})}
+    var total=list.reduce(function(s,x){return s+x.visitors},0);
+    document.getElementById('daily-sum').textContent=n(total)+' lượt khách · '+n(list.reduce(function(s,x){return s+x.views},0))+' lượt xem';
+    var top=niceMax(Math.max.apply(null,list.map(function(x){return x.visitors}).concat([1])));
+    var grid='';[1,.5,0].forEach(function(f){grid+='<div class="'+(f===0?'base':'')+'" style="top:'+((1-f)*100)+'%"><span>'+n(Math.round(top*f))+'</span></div>'});
+    var bars=list.map(function(x,i){
+      var p=x.d.split('-'),lab=p[2]+'/'+p[1];
+      return '<button type="button" class="vc-col" data-i="'+i+'" aria-label="'+lab+': '+x.visitors+' khách, '+x.views+' lượt xem"><i style="height:'+(x.visitors?Math.max(2,x.visitors/top*100):0)+'%"></i></button>';
+    }).join('');
+    var step=Math.max(1,Math.ceil(list.length/7)),xs='';
+    list.forEach(function(x,i){if(i%step===0||i===list.length-1){if(i===list.length-1&&i%step!==0&&list.length-1-(i-i%step)<step/2)return;var p=x.d.split('-');xs+='<span style="left:'+((i+.5)/list.length*100)+'%">'+p[2]+'/'+p[1]+'</span>'}});
+    var tbl='<details class="tbl-toggle"><summary>Xem số liệu dạng bảng</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ngày</th><th class="num">Khách</th><th class="num">Lượt xem</th></tr></thead><tbody>'+
+      list.slice().reverse().map(function(x){var p=x.d.split('-');return '<tr><td>'+p[2]+'/'+p[1]+'/'+p[0]+'</td><td class="num">'+n(x.visitors)+'</td><td class="num">'+n(x.views)+'</td></tr>'}).join('')+'</tbody></table></div></details>';
+    var el=document.getElementById('daily');
+    el.innerHTML='<div class="vchart"><div class="vc-grid">'+grid+'</div><div class="vc-bars">'+bars+'</div><div class="vc-x">'+xs+'</div><div class="vc-tip" hidden></div></div>'+tbl;
+    var tip=el.querySelector('.vc-tip'),box=el.querySelector('.vchart');
+    function hint(b){
+      var x=list[+b.dataset.i],p=x.d.split('-');
+      tip.innerHTML='<b>'+p[2]+'/'+p[1]+'/'+p[0]+'</b>'+n(x.visitors)+' khách · '+n(x.views)+' lượt xem';
+      var r=b.getBoundingClientRect(),c=box.getBoundingClientRect(),bar=b.firstChild.getBoundingClientRect();
+      var left=Math.min(Math.max(r.left-c.left+r.width/2,70),c.width-70);
+      tip.style.left=left+'px';tip.style.top=Math.max(bar.top-c.top-8,36)+'px';tip.hidden=false;
     }
-
-    var sr=d.signupsByRole||[],sg=d.signupsByGrade||[];
-    document.getElementById('signups').innerHTML=
-      rows(sr,function(x){return ROLE[x.role]||x.role},'n','Chưa có ai đăng ký.')+
-      (sg.length?'<p class="muted" style="margin:16px 0 10px">Học sinh theo lớp</p>'+rows(sg,function(x){return 'Lớp '+x.grade},'n',''):'');
-
-    var pr=d.practice||[];
-    document.getElementById('practice').innerHTML=!pr.length?'<p class="muted">Chưa có ai nộp bài.</p>':
-      '<ul class="rows">'+pr.map(function(x){
-        return '<li><span>'+esc(SET[x.set_id]||x.set_id)+'</span><b>'+n(x.n)+' lượt</b><span class="muted" style="grid-column:1/-1">Điểm trung bình '+dec(x.avg_score)+'/10, '+n(x.good)+' lượt đạt từ 8 điểm</span></li>';
-      }).join('')+'</ul>';
-
-    document.getElementById('wrong').innerHTML=rows(d.wrongQuestions,function(x){return 'Câu '+x.question+' (Bài 4)'},'n','Chưa có dữ liệu.');
-    document.getElementById('soon').innerHTML=rows(d.soonFeatures,function(x){return x.feature||'Không rõ'},'n','Chưa ai bấm vào tính năng sắp ra mắt.');
-    document.getElementById('pages').innerHTML=rows(d.topPages,function(x){return pageName(x.page)},'n','Chưa có lượt xem.');
-
-    var rc=d.recent||[];
-    document.getElementById('recent').innerHTML=!rc.length?'<p class="muted">Chưa có hoạt động.</p>':
-      '<table class="ev-table"><thead><tr><th>Thời gian</th><th>Hoạt động</th><th>Người dùng</th><th>Chi tiết</th></tr></thead><tbody>'+
-      rc.map(function(x){
-        var dt={};try{dt=JSON.parse(x.data)}catch(e){}
-        var info=x.type==='practice_submit'?('Điểm '+dec(dt.ten)+'/10'):x.type==='soon_click'?(dt.feature||''):(pageName(x.page));
-        var who=(ROLE[x.role]||x.role)+(x.grade?' lớp '+x.grade:'');
-        return '<tr><td>'+esc(x.at.slice(11,16)+' '+x.at.slice(8,10)+'/'+x.at.slice(5,7))+'</td><td>'+esc(TYPE[x.type]||x.type)+'</td><td>'+esc(who)+'</td><td>'+esc(info)+'</td></tr>';
-      }).join('')+'</tbody></table>';
-
-    var t=new Date();
-    document.getElementById('adm-updated').textContent='Cập nhật lúc '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+', giờ Việt Nam';
-  }
-
-  function load(){
-    api('/api/admin/stats',{days:days}).then(function(d){show(true);render(d)}).catch(function(e){
-      if(e.status===401){setPw('');show(false);document.getElementById('adm-err').textContent='Sai mật khẩu, nhập lại nhé.'}
-      else toast('Không tải được báo cáo: '+e.message,'err');
+    el.querySelectorAll('.vc-col').forEach(function(b){
+      b.addEventListener('mouseenter',function(){hint(b)});b.addEventListener('focus',function(){hint(b)});
+      b.addEventListener('mouseleave',function(){tip.hidden=true});b.addEventListener('blur',function(){tip.hidden=true});
     });
   }
 
+  function render(d){
+    var o=d.overview||{},u=d.users||{},m=d.money||{},pd=d.pending||{};
+    var range=days===1?'hôm nay':days+' ngày qua';
+    var k=[
+      ['user','Khách truy cập',n(o.visitors),range],
+      ['eye','Lượt xem trang',n(o.views),range],
+      ['plus','Đăng ký mới',n(o.signups),range],
+      ['money','Doanh thu',vnd(m.revenue),n(m.paid)+' đơn đã duyệt'],
+      ['doc','Lượt nộp bài',n(o.submits),range],
+      ['star','Điểm trung bình',o.avg_score!=null?dec(o.avg_score)+'/10':'–','bài luyện tập']
+    ];
+    document.getElementById('kpis').innerHTML=k.map(function(x){return '<div class="card kpi2"><div class="top"><span class="ic">'+svg(x[0])+'</span>'+x[1]+'</div><b>'+x[2]+'</b><small>'+x[3]+'</small></div>'}).join('');
+
+    var al=document.getElementById('pending-alert');
+    al.hidden=!pd.n;
+    if(pd.n)document.getElementById('pending-title').textContent=pd.n+' đơn đang chờ duyệt, tổng '+vnd(pd.amount);
+    setPending(pd.n||0);
+
+    drawDaily(d.daily);
+
+    var sr=d.signupsByRole||[],sg=d.signupsByGrade||[];
+    document.getElementById('users-card').innerHTML='<div class="card-h"><h2>Người dùng</h2><span>tổng '+n(u.total)+'</span></div>'+
+      '<div class="ustat"><div><span>Học sinh</span><b>'+n(u.students)+'</b></div><div><span>Giáo viên</span><b>'+n(u.teachers)+'</b></div>'+
+      '<div><span>Miễn phí toàn bộ</span><b>'+n(u.free)+'</b></div><div><span>Giáo viên chờ duyệt</span><b>'+n(u.teachers_waiting)+'</b></div></div>'+
+      '<p class="sub-h">Đăng ký mới trong '+range+'</p>'+rank(sr,function(x){return ROLE[x.role]||x.role},'n','Chưa có ai đăng ký.')+
+      (sg.length?'<p class="sub-h">Học sinh mới theo lớp</p>'+rank(sg,function(x){return 'Lớp '+x.grade},'n',''):'');
+
+    document.getElementById('practice').innerHTML=rank(d.practice,function(x){return SET[x.set_id]||x.set_id},'n','Chưa có ai nộp bài.',function(x){return 'Điểm trung bình '+dec(x.avg_score)+'/10, '+n(x.good)+' lượt đạt từ 8 điểm'});
+    document.getElementById('wrong').innerHTML=rank(d.wrongQuestions,function(x){return 'Câu '+x.question+' (Bài 4)'},'n','Chưa có dữ liệu.');
+    document.getElementById('soon').innerHTML=rank(d.soonFeatures,function(x){return x.feature||'Không rõ'},'n','Chưa ai bấm vào tính năng sắp ra mắt.');
+    // Gộp cùng một trang có hai dạng đường dẫn (/dang-nhap và /dang-nhap.html)
+    var pm={};(d.topPages||[]).forEach(function(x){var k=pageName(x.page);pm[k]=(pm[k]||0)+x.n});
+    var pages=Object.keys(pm).map(function(k){return {name:k,n:pm[k]}}).sort(function(a,b){return b.n-a.n}).slice(0,8);
+    document.getElementById('pages').innerHTML=rank(pages,function(x){return x.name},'n','Chưa có lượt xem.');
+
+    var rc=d.recent||[],SHOW=8;
+    document.getElementById('recent').innerHTML=!rc.length?empty('Chưa có hoạt động.'):
+      '<table class="tbl"><thead><tr><th>Thời gian</th><th>Hoạt động</th><th>Người dùng</th><th>Chi tiết</th></tr></thead><tbody>'+
+      rc.map(function(x,i){
+        var dt={};try{dt=JSON.parse(x.data)}catch(e){}
+        var info=x.type==='practice_submit'?('Điểm '+dec(dt.ten)+'/10'):x.type==='soon_click'?(dt.feature||''):(pageName(x.page));
+        var who=(ROLE[x.role]||x.role)+(x.grade?' lớp '+x.grade:'');
+        var cls=x.type==='signup'?'ok':x.type==='practice_submit'?'vio':x.type==='soon_click'?'warn':'';
+        return '<tr'+(i>=SHOW?' hidden':'')+'><td>'+vt(x.at)+'</td><td><span class="chip '+cls+'">'+esc(TYPE[x.type]||x.type)+'</span></td><td>'+esc(who)+'</td><td>'+esc(info)+'</td></tr>';
+      }).join('')+'</tbody></table>'+(rc.length>SHOW?'<button class="btn btn-ghost btn-sm more-btn" type="button" id="recent-more">Xem thêm '+(rc.length-SHOW)+' hoạt động</button>':'');
+    var mb=document.getElementById('recent-more');
+    if(mb)mb.onclick=function(){document.querySelectorAll('#recent tr[hidden]').forEach(function(r){r.hidden=false});mb.remove()};
+
+    var t=new Date();
+    document.getElementById('adm-updated').textContent='cập nhật '+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  }
+
+  function load(){api('/api/admin/stats',{days:days}).then(function(d){show(true);render(d)}).catch(onErr)}
+  function setPending(k){var b=document.getElementById('cnt-pending');b.hidden=!k;b.textContent=k}
+
+  // ══ Chuyển mục ══
+  var LOADERS={stats:load,orders:loadOrders,users:loadUsers,courses:loadCourses};
+  function go(tab){
+    document.querySelectorAll('[data-tab]').forEach(function(x){if(x.dataset.tab===tab)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
+    document.querySelectorAll('.adm-tab').forEach(function(s){s.hidden=s.id!=='tab-'+tab});
+    document.getElementById('tools-stats').hidden=tab!=='stats';
+    document.getElementById('adm-title').textContent=TITLES[tab][0];document.getElementById('adm-sub').textContent=TITLES[tab][1];
+    LOADERS[tab]();
+  }
+  document.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){go(b.dataset.tab)}});
+  document.getElementById('pending-alert').onclick=function(){go('orders')};
+  document.querySelectorAll('[data-reload]').forEach(function(b){b.onclick=function(){LOADERS[b.dataset.reload]()}});
+
+  // ══ Thanh toán ══
+  var ostatus='pending';
+  document.querySelectorAll('[data-ostatus]').forEach(function(b){b.onclick=function(){
+    ostatus=b.dataset.ostatus;
+    document.querySelectorAll('[data-ostatus]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    loadOrders();
+  }});
+  function loadOrders(){
+    api('/api/admin/orders',{status:ostatus}).then(function(d){
+      var list=d.orders||[],el=document.getElementById('orders');
+      if(ostatus==='pending')setPending(list.length);
+      if(!list.length){el.innerHTML=empty(ostatus==='pending'?'Không có đơn nào đang chờ duyệt.':'Chưa có đơn nào.');return}
+      el.innerHTML='<table class="tbl"><thead><tr><th>Nội dung chuyển khoản</th><th>Người mua</th><th>Khóa học</th><th class="num">Số tiền</th><th>Tạo lúc</th><th>'+(ostatus==='pending'?'Thao tác':'Xử lý lúc')+'</th></tr></thead><tbody>'+
+        list.map(function(o){
+          return '<tr><td><b class="mono">'+esc(o.code)+'</b></td><td><b>'+esc(o.name)+'</b><span class="sub">'+esc(o.email)+'</span></td><td>'+esc(o.course)+'</td><td class="num"><b>'+vnd(o.amount)+'</b></td><td>'+vt(o.created_at)+'</td><td>'+
+            (ostatus==='pending'?'<div class="adm-acts"><button class="btn btn-primary btn-sm" type="button" data-approve="'+o.id+'" data-code="'+esc(o.code)+'" data-amount="'+o.amount+'">Đã nhận tiền</button><button class="btn btn-ghost btn-sm" type="button" data-ocancel="'+o.id+'">Hủy</button></div>':
+              '<span class="chip '+(ostatus==='paid'?'ok':'')+'">'+(ostatus==='paid'?'Đã mở khóa học':'Đã hủy')+'</span><span class="sub">'+vt(o.decided_at)+'</span>')+'</td></tr>';
+        }).join('')+'</tbody></table>';
+    }).catch(onErr);
+  }
+  document.getElementById('orders').addEventListener('click',function(e){
+    var a=e.target.closest('[data-approve]'),c=e.target.closest('[data-ocancel]');
+    if(a){
+      if(!confirm('Bạn đã thấy giao dịch nội dung '+a.dataset.code+', số tiền '+vnd(+a.dataset.amount)+' trong ứng dụng ngân hàng chưa?\n\nBấm OK để mở khóa học cho người mua.'))return;
+      a.disabled=true;
+      api('/api/admin/orders/approve',{id:+a.dataset.approve}).then(function(){toast('Đã mở khóa học cho người mua.','ok');loadOrders()}).catch(function(err){a.disabled=false;onErr(err)});
+    }
+    if(c){
+      if(!confirm('Hủy đơn này? Người mua sẽ cần tạo đơn mới nếu muốn mua lại.'))return;
+      api('/api/admin/orders/cancel',{id:+c.dataset.ocancel}).then(function(){toast('Đã hủy đơn.');loadOrders()}).catch(onErr);
+    }
+  });
+
+  // ══ Người dùng ══
+  function loadUsers(){
+    api('/api/admin/users',{q:document.getElementById('user-q').value}).then(function(d){
+      var list=d.users||[],el=document.getElementById('users');
+      if(!list.length){el.innerHTML=empty('Không tìm thấy tài khoản nào.');return}
+      el.innerHTML='<table class="tbl"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Loại tài khoản</th><th class="num">Khóa đã mua</th><th>Ngày tạo</th></tr></thead><tbody>'+
+        list.map(function(u){
+          var role=(ROLE[u.role]||esc(u.role))+(u.role==='student'&&u.grade?' lớp '+esc(u.grade):'')+(u.role==='teacher'&&u.school?'<span class="sub">'+esc(u.school)+'</span>':'');
+          if(u.role==='teacher')role+='<label class="adm-check"><input type="checkbox" data-approve-t="'+u.id+'"'+(u.approved?' checked':'')+'> Đã duyệt giáo viên</label>';
+          var acc=u.role==='admin'?'<span class="chip ok">Toàn quyền</span>':
+            '<select class="input select adm-select" data-access="'+u.id+'" aria-label="Loại tài khoản của '+esc(u.name)+'">'+
+              '<option value="standard"'+(u.access!=='free'?' selected':'')+'>Thường (khóa có phí phải mua)</option>'+
+              '<option value="free"'+(u.access==='free'?' selected':'')+'>'+(u.role==='teacher'?'Giáo viên':'Học sinh')+' miễn phí toàn bộ</option></select>';
+          return '<tr><td><b>'+esc(u.name)+'</b><span class="sub">'+esc(u.email)+(u.google?' · Google':'')+'</span></td><td>'+role+'</td><td>'+acc+'</td><td class="num">'+(u.courses||0)+'</td><td>'+vt(u.created_at)+'</td></tr>';
+        }).join('')+'</tbody></table>'+(list.length>=100?'<p class="muted" style="margin-top:12px">Đang hiện 100 tài khoản mới nhất. Gõ tên hoặc email để tìm tài khoản khác.</p>':'');
+    }).catch(onErr);
+  }
+  document.getElementById('user-search').addEventListener('submit',function(e){e.preventDefault();loadUsers()});
+  document.getElementById('users').addEventListener('change',function(e){
+    var s=e.target.closest('[data-access]'),t=e.target.closest('[data-approve-t]');
+    if(s)api('/api/admin/users/update',{id:+s.dataset.access,access:s.value}).then(function(){toast(s.value==='free'?'Đã chuyển sang miễn phí toàn bộ.':'Đã chuyển về tài khoản thường.','ok')}).catch(function(err){onErr(err);loadUsers()});
+    if(t)api('/api/admin/users/update',{id:+t.dataset.approveT,approved:t.checked}).then(function(){toast(t.checked?'Đã duyệt giáo viên.':'Đã bỏ duyệt giáo viên.','ok')}).catch(function(err){onErr(err);loadUsers()});
+  });
+
+  // ══ Khóa học ══
+  function loadCourses(){
+    api('/api/admin/courses',{}).then(function(d){
+      var list=d.courses||[];
+      document.getElementById('courses').innerHTML='<table class="tbl"><thead><tr><th>Khóa học</th><th>Trạng thái</th><th>Giá (đồng)</th><th class="num">Đã mua</th><th></th></tr></thead><tbody>'+
+        list.map(function(c){
+          return '<tr><td><b>'+esc(c.title)+'</b></td><td><span class="chip '+(c.price>0?'warn':'ok')+'">'+(c.price>0?'Có phí · '+vnd(c.price):'Miễn phí')+'</span></td>'+
+            '<td><input class="input adm-price" type="number" min="0" step="1000" inputmode="numeric" value="'+c.price+'" data-price="'+esc(c.id)+'" aria-label="Giá '+esc(c.title)+'"></td>'+
+            '<td class="num">'+(c.buyers||0)+' người</td><td><button class="btn btn-primary btn-sm" type="button" data-save="'+esc(c.id)+'">Lưu giá</button></td></tr>';
+        }).join('')+'</tbody></table>';
+    }).catch(onErr);
+  }
+  document.getElementById('courses').addEventListener('click',function(e){
+    var b=e.target.closest('[data-save]');if(!b)return;
+    var inp=document.querySelector('[data-price="'+b.dataset.save+'"]'),v=parseInt(inp.value,10);
+    if(!(v>=0)){toast('Nhập giá là số từ 0 trở lên','err');return}
+    api('/api/admin/courses/update',{id:b.dataset.save,price:v}).then(function(){toast('Đã lưu giá: '+(v>0?vnd(v):'Miễn phí'),'ok');loadCourses()}).catch(onErr);
+  });
+
+  // ══ Đăng nhập, khoảng thời gian, đăng xuất ══
+  // Ô mật khẩu ở đây đăng nhập hẳn tài khoản admin, để mọi trang đều hiện "Quản trị viên"
   document.getElementById('adm-form').addEventListener('submit',function(e){
     e.preventDefault();
-    var v=document.getElementById('adm-pw').value;
-    if(!v){document.getElementById('adm-err').textContent='Nhập mật khẩu quản trị';return}
-    setPw(v);document.getElementById('adm-err').textContent='';load();
+    var v=document.getElementById('adm-pw').value,err=document.getElementById('adm-err');
+    if(!v){err.textContent='Nhập mật khẩu quản trị';return}
+    err.textContent='';
+    MM.api('/api/auth/login',{email:'admin',password:v,remember:true}).then(function(r){
+      if(!r.ok){err.textContent=r.data.error||'Sai mật khẩu, nhập lại nhé.';return}
+      MM.setUser(r.data.user);setPw('');document.getElementById('adm-pw').value='';
+      location.reload();
+    },function(){toast('Không kết nối được máy chủ, bạn thử lại nhé.','err')});
   });
   document.querySelectorAll('[data-days]').forEach(function(b){b.onclick=function(){
     days=+b.dataset.days;
@@ -171,8 +376,13 @@
     load();
   }});
   document.getElementById('adm-refresh').onclick=load;
-  document.getElementById('adm-logout').onclick=function(){setPw('');show(false);document.getElementById('adm-pw').value=''};
-  if(pw())load();
+  document.getElementById('adm-logout').onclick=function(){
+    setPw('');document.getElementById('adm-pw').value='';
+    if(isAdminSession())MM.logout();else show(false);
+  };
+  if(pw()||isAdminSession()){
+    if(location.hash==='#thanh-toan'){show(true);go('orders')}else load();
+  }
 })();
 </script>
 </body>

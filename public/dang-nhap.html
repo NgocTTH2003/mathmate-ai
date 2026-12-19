@@ -43,7 +43,7 @@
       <section class="form-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login">
         <h1>Chào mừng trở lại</h1>
         <p>Đăng nhập để tiếp tục học.</p>
-        <button class="btn btn-google btn-block btn-lg" type="button" data-soon="Đăng nhập bằng Google"><span style="width:20px;height:20px"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg></span>Tiếp tục với Google</button>
+        <button class="btn btn-google btn-block btn-lg" type="button" id="g-login"><span style="width:20px;height:20px"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg></span>Tiếp tục với Google</button>
         <div class="divider">hoặc dùng email</div>
         <form id="form-login" novalidate autocomplete="on">
           <div class="field">
@@ -71,7 +71,7 @@
       <section class="form-panel" id="panel-signup" role="tabpanel" aria-labelledby="tab-signup" hidden>
         <h1>Tạo tài khoản</h1>
         <p>Chỉ mất một phút.</p>
-        <button class="btn btn-google btn-block btn-lg" type="button" data-soon="Đăng ký bằng Google"><span style="width:20px;height:20px"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg></span>Tiếp tục với Google</button>
+        <button class="btn btn-google btn-block btn-lg" type="button" id="g-signup"><span style="width:20px;height:20px"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg></span>Tiếp tục với Google</button>
         <div class="divider">hoặc dùng email</div>
         <form id="form-signup" novalidate autocomplete="on">
           <fieldset class="field" style="border:0">
@@ -205,8 +205,28 @@
     setErr('grade','');
   })});
 
+  // Quay về từ Google: lấy thông tin tài khoản rồi chuyển tiếp
+  var G=new URLSearchParams(location.search).get('google');
+  if(G==='ok'){
+    MM.api('/api/auth/me').then(function(r){
+      var u=r.ok&&r.data.user;
+      if(!u){toast('Đăng nhập Google chưa thành công, bạn thử lại nhé.','err');return}
+      MM.setUser(u);MM.track('login');
+      toast(u.needsProfile?'Đăng nhập thành công! Bạn hoàn tất hồ sơ giúp mình nhé.':'Đăng nhập thành công!','ok');
+      setTimeout(function(){location.replace(u.needsProfile?'tai-khoan.html?hoan-tat=1#ho-so':NEXT)},600);
+    });
+    return;
+  }
+  var GERR={'chua-cai-dat':'Đăng nhập bằng Google chưa được cài đặt trên máy chủ.','huy':'Bạn đã hủy đăng nhập bằng Google.','email':'Tài khoản Google này chưa xác minh email.','loi':'Đăng nhập Google không thành công, bạn thử lại nhé.'};
+  if(G&&GERR[G])toast(GERR[G],'err');
+
   // Đã đăng nhập thì không cần ở trang này nữa
-  if(MM.getUser()){location.replace(NEXT);return}
+  if(MM.getUser()){location.replace(MM.getUser().role==='admin'?'admin.html':NEXT);return}
+
+  // Đăng nhập / đăng ký bằng Google (đăng ký mang theo vai trò đang chọn)
+  function google(role){location.href='/api/auth/google?role='+role+'&next='+encodeURIComponent(NEXT.split('#')[0])}
+  document.getElementById('g-login').onclick=function(){google('student')};
+  document.getElementById('g-signup').onclick=function(){google(role())};
 
   // Hiện lỗi từng ô do máy chủ trả về
   function serverErrors(map,fields){
@@ -219,7 +239,8 @@
   var fl=document.getElementById('form-login');
   fl.addEventListener('submit',function(e){
     e.preventDefault();
-    var ok=setErr('login-email',EMAIL_RE.test(val('login-email'))?'':'Nhập email đúng định dạng, ví dụ ban@gmail.com');
+    var em=val('login-email');
+    var ok=setErr('login-email',EMAIL_RE.test(em)||em.toLowerCase()==='admin'?'':'Nhập email đúng định dạng, ví dụ ban@gmail.com');
     ok=setErr('login-pw',val('login-pw')?'':'Nhập mật khẩu')&&ok;
     if(!ok)return;
     busy(fl,true,'Đăng nhập');
@@ -228,7 +249,7 @@
         if(!r.ok){setErr('login-pw',r.data.error||'Đăng nhập không thành công');return}
         MM.setUser(r.data.user);MM.track('login');
         toast('Đăng nhập thành công! Đang mở trang của bạn…','ok');
-        setTimeout(function(){location.href=NEXT},700);
+        setTimeout(function(){location.href=r.data.user.role==='admin'?'admin.html':NEXT},700);
       },function(){toast('Không kết nối được máy chủ, bạn thử lại nhé.','err')})
       .then(function(){busy(fl,false,'Đăng nhập')});
   });

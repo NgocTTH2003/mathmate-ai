@@ -36,6 +36,7 @@
         </div>
       </div>
       <aside class="panel progress-card">
+        <div class="access-box" id="access-box" hidden></div>
         <div class="row"><span>Tiến độ của bạn</span><b style="color:var(--text)">0%</b></div>
         <div class="bar"><i style="width:2%"></i></div>
         <p style="font-size:.9rem">Bạn chưa học bài nào. Bắt đầu với bài Phương trình lượng giác cơ bản.</p>
@@ -74,10 +75,45 @@
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/qrcode.js"></script>
+<script src="assets/js/pay.js"></script>
 <script>
 document.querySelectorAll('details.chapter.is-soon').forEach(function(d){
   d.addEventListener('toggle',function(){ if(d.open) d.open=false; });
 });
+
+// Quyền học khóa này: miễn phí, đã mua, đang chờ duyệt, hoặc cần mua
+(function(){
+  var COURSE='toan-11',box=document.getElementById('access-box');
+  if(!MM.getUser()||location.protocol==='file:')return;
+  var params=new URLSearchParams(location.search);
+  if(params.get('mua')===COURSE)toast('Khóa học này cần mua để vào học. Bạn xem thông tin thanh toán bên phải nhé.');
+  function lockLessons(lock){
+    document.querySelectorAll('a[href="bai-hoc.html"],a[href="lam-bai.html"]').forEach(function(a){
+      if(lock){a.dataset.locked='1';a.setAttribute('aria-disabled','true');a.title='Cần mua khóa học';}
+      else{delete a.dataset.locked;a.removeAttribute('aria-disabled');a.removeAttribute('title');}
+    });
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[data-locked]');if(!a)return;
+    e.preventDefault();MM.buyCourse(COURSE,load);
+  });
+  function load(){
+    MM.api('/api/courses',{}).then(function(r){
+      if(!r.ok)return;
+      var c=(r.data.courses||[]).filter(function(x){return x.id===COURSE})[0];if(!c)return;
+      var u=MM.getUser(),h;
+      if(c.price<=0)h='<span class="pill pill-mint">Miễn phí</span><p>Khóa học này đang mở miễn phí cho mọi tài khoản.</p>';
+      else if(c.access)h='<span class="pill pill-mint">Đã mở khóa</span><p>'+(u.access==='free'||u.access==='admin'?'Tài khoản của bạn được dùng miễn phí toàn bộ khóa học.':'Bạn đã mua khóa học này. Chúc bạn học tốt!')+'</p>';
+      else if(c.pending)h='<span class="pill pill-amber">Đang chờ xác nhận</span><p>Đơn <b>'+c.pending+'</b> ('+MM.vnd(c.price)+') đang chờ quản trị viên xác nhận thanh toán.</p><button class="btn btn-ghost btn-block" type="button" id="buy-btn">Xem lại mã QR</button>';
+      else h='<div class="price">'+MM.vnd(c.price)+'</div><p>Mua một lần, học trọn khóa. Thanh toán bằng mã QR chuyển khoản.</p><button class="btn btn-primary btn-block" type="button" id="buy-btn">Mua khóa học</button>';
+      box.innerHTML=h;box.hidden=false;
+      lockLessons(!c.access);
+      var b=document.getElementById('buy-btn');if(b)b.onclick=function(){MM.buyCourse(COURSE,load)};
+    });
+  }
+  load();
+})();
 </script>
 </body>
 </html>

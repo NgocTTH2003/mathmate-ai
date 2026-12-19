@@ -1,17 +1,44 @@
 /**
  * MathMate Worker
+ * - /api/auth/*           : tài khoản (email, Google, admin), xem src/auth.js
+ * - /api/courses          : danh sách khóa học kèm quyền học của người đang đăng nhập
+ * - /api/orders/*         : mua khóa học bằng mã QR chuyển khoản, xem src/billing.js
  * - /api/track            : ghi một sự kiện (ai cũng gọi được, dữ liệu ẩn danh)
- * - /api/admin/check      : kiểm tra mật khẩu admin
- * - /api/admin/stats      : báo cáo thống kê (cần mật khẩu admin)
- * - Mọi đường dẫn khác    : file tĩnh trong thư mục public/
+ * - /api/admin/*          : thống kê và quản lý (chỉ admin)
+ * - Mọi đường dẫn khác    : file tĩnh trong thư mục public/; trang bài học của khóa có phí
+ *                           chỉ mở cho người đã có quyền (kiểm tra ngay trên máy chủ)
  *
- * Cấu hình trên Cloudflare: binding D1 tên DB, secret ADMIN_PASSWORD.
+ * Cấu hình trên Cloudflare: binding D1 tên DB; secret ADMIN_PASSWORD;
+ * tùy chọn: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, BANK_BIN, BANK_ACCOUNT, BANK_ACCOUNT_NAME, BANK_NAME.
  */
 
-import { handleAuth } from './auth.js';
+import { handleAuth, currentUser } from './auth.js';
+import { ensureSchema } from './db.js';
+import { hasAccess, isAdminUser, listCourses, handleOrders, handleAdminManage } from './billing.js';
 
 const EVENT_TYPES = new Set(['page_view', 'signup', 'login', 'practice_submit', 'soon_click']);
 const ROLES = new Set(['guest', 'student', 'teacher']);
+
+// Trang và tệp thuộc khóa học nào (để chặn khi khóa có phí mà người xem chưa mua)
+const PROTECTED = [
+  { re: /^\/(bai-hoc|lam-bai)(\.html)?$/, course: 'toan-11' },
+  { re: /^\/assets\/video\/toan11-/, course: 'toan-11' },
+];
+
+// Header bảo mật cho mọi trang: chống nhúng trang giả, chống chèn mã độc từ nơi khác
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join('; ');
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -31,9 +58,25 @@ async function safeEqual(a, b) {
   return diff === 0;
 }
 
-async function isAdmin(request, env) {
-  if (!env.ADMIN_PASSWORD) return false;
-  return safeEqual(request.headers.get('X-Admin-Password') || '', env.ADMIN_PASSWORD);
+// Admin: đã đăng nhập bằng tài khoản "admin", hoặc gửi đúng mật khẩu quản trị (cách cũ của trang admin)
+async function isAdmin(request, env, user) {
+  if (isAdminUser(user)) return true;
+  const pw = request.headers.get('X-Admin-Password') || '';
+  return !!env.ADMIN_PASSWORD && !!pw && safeEqual(pw, env.ADMIN_PASSWORD);
+}
+
+function withSecurityHeaders(res, request) {
+  const type = res.headers.get('Content-Type') || '';
+  const out = new Response(res.body, res);
+  out.headers.set('X-Content-Type-Options', 'nosniff');
+  out.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  out.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+  if (type.includes('text/html')) {
+    out.headers.set('Content-Security-Policy', CSP);
+    out.headers.set('X-Frame-Options', 'DENY');
+  }
+  if (new URL(request.url).protocol === 'https:') out.headers.set('Strict-Transport-Security', 'max-age=31536000');
+  return out;
 }
 
 // ══════════ Ghi sự kiện ══════════
@@ -52,15 +95,13 @@ async function track(request, env) {
 }
 
 // ══════════ Báo cáo thống kê ══════════
-async function stats(request, env) {
-  let body = {};
-  try { body = await request.json(); } catch (_) {}
+async function stats(env, body) {
   const days = Math.min(365, Math.max(1, parseInt(body.days, 10) || 30));
   const since = `-${days} days`;
   const W = `created_at >= datetime('now', ?)`;
   const q = (sql) => env.DB.prepare(sql).bind(since);
 
-  const [overview, daily, signRole, signGrade, practice, wrongQ, pages, soon, recent] = await env.DB.batch([
+  const [overview, daily, signRole, signGrade, practice, wrongQ, pages, soon, recent, users, money, pending] = await env.DB.batch([
     q(`SELECT
          SUM(type='page_view') AS views,
          COUNT(DISTINCT CASE WHEN type='page_view' THEN sid END) AS visitors,
@@ -86,6 +127,11 @@ async function stats(request, env) {
        FROM events WHERE type='soon_click' AND ${W} GROUP BY feature ORDER BY n DESC LIMIT 10`),
     q(`SELECT type, page, role, grade, data, datetime(created_at, '+7 hours') AS at
        FROM events WHERE ${W} ORDER BY id DESC LIMIT 30`),
+    env.DB.prepare(`SELECT COUNT(*) AS total, SUM(role='student') AS students, SUM(role='teacher') AS teachers,
+              SUM(access='free') AS free, SUM(role='teacher' AND approved=0) AS teachers_waiting
+       FROM users WHERE role != 'admin'`),
+    q(`SELECT COALESCE(SUM(amount), 0) AS revenue, COUNT(*) AS paid FROM orders WHERE status='paid' AND decided_at >= datetime('now', ?)`),
+    env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(amount), 0) AS amount FROM orders WHERE status='pending'`),
   ]);
 
   return json({
@@ -99,7 +145,43 @@ async function stats(request, env) {
     topPages: pages.results,
     soonFeatures: soon.results,
     recent: recent.results,
+    users: users.results[0] || {},
+    money: money.results[0] || {},
+    pending: pending.results[0] || {},
   });
+}
+
+async function readBody(request) {
+  const text = await request.text();
+  if (text.length > 4000) return null;
+  try { return text ? JSON.parse(text) : {}; } catch (_) { return null; }
+}
+
+async function api(request, env, path) {
+  if (path.startsWith('/api/auth/')) return handleAuth(request, env, path);
+  if (request.method !== 'POST') return json({ error: 'Chỉ hỗ trợ POST' }, 405);
+  // Chống giả mạo yêu cầu từ trang khác (CSRF)
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) return json({ error: 'Yêu cầu không hợp lệ' }, 403);
+
+  if (path === '/api/track') return track(request, env);
+  const body = await readBody(request);
+  if (body === null) return json({ error: 'Dữ liệu không hợp lệ' }, 400);
+  const user = await currentUser(request, env);
+
+  if (path === '/api/courses') return listCourses(env, user);
+  if (path.startsWith('/api/orders/')) return handleOrders(request, env, path, user, body);
+
+  if (path.startsWith('/api/admin/')) {
+    if (!(await isAdmin(request, env, user))) {
+      return json({ error: env.ADMIN_PASSWORD || isAdminUser(user) ? 'Bạn không có quyền quản trị' : 'Chưa cấu hình secret ADMIN_PASSWORD' }, 401);
+    }
+    if (path === '/api/admin/check') return json({ ok: true });
+    if (path === '/api/admin/stats') return stats(env, body);
+    const res = await handleAdminManage(env, path, body);
+    if (res) return res;
+  }
+  return json({ error: 'Không tìm thấy' }, 404);
 }
 
 export default {
@@ -109,23 +191,28 @@ export default {
 
     if (path.startsWith('/api/')) {
       if (!env.DB) return json({ error: 'Chưa gắn database D1 (binding DB)' }, 500);
-      if (path.startsWith('/api/auth/')) {
-        try { return await handleAuth(request, env, path); }
-        catch (err) { return json({ error: 'Lỗi máy chủ, bạn thử lại sau nhé' }, 500); }
-      }
-      if (request.method !== 'POST') return json({ error: 'Chỉ hỗ trợ POST' }, 405);
       try {
-        if (path === '/api/track') return await track(request, env);
-        if (path === '/api/admin/check' || path === '/api/admin/stats') {
-          if (!env.ADMIN_PASSWORD) return json({ error: 'Chưa cấu hình secret ADMIN_PASSWORD' }, 500);
-          if (!(await isAdmin(request, env))) return json({ error: 'Sai mật khẩu' }, 401);
-          return path === '/api/admin/check' ? json({ ok: true }) : await stats(request, env);
-        }
-        return json({ error: 'Không tìm thấy' }, 404);
+        await ensureSchema(env);
+        return await api(request, env, path);
       } catch (err) {
-        return json({ error: (err && err.message) || String(err) }, 500);
+        return json({ error: 'Lỗi máy chủ, bạn thử lại sau nhé' }, 500);
       }
     }
-    return env.ASSETS.fetch(request);
+
+    // Trang bài học của khóa có phí: kiểm tra quyền trước khi trả file
+    const guard = PROTECTED.find((p) => p.re.test(path));
+    if (guard && env.DB) {
+      try {
+        await ensureSchema(env);
+        const user = await currentUser(request, env);
+        if (!(await hasAccess(env, user, guard.course))) {
+          if (path.startsWith('/assets/')) return new Response('Cần mua khóa học để xem nội dung này', { status: 403 });
+          return Response.redirect(url.origin + '/khoa-hoc.html?mua=' + guard.course, 302);
+        }
+      } catch (err) {
+        return new Response('Lỗi máy chủ, bạn thử lại sau nhé', { status: 500 });
+      }
+    }
+    return withSecurityHeaders(await env.ASSETS.fetch(request), request);
   },
 };

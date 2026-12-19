@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT NOT NULL UNIQUE,              -- luôn lưu chữ thường
   name          TEXT NOT NULL,
   role          TEXT NOT NULL DEFAULT 'student',   -- student, teacher, admin
+  access        TEXT NOT NULL DEFAULT 'standard',  -- standard: khóa có phí phải mua; free: admin cấp, dùng miễn phí toàn bộ
+  google_sub    TEXT,                              -- mã tài khoản Google (nếu đăng nhập bằng Google)
   grade         TEXT NOT NULL DEFAULT '',          -- học sinh: 9–12
   school        TEXT NOT NULL DEFAULT '',          -- giáo viên: trường
   teach         TEXT NOT NULL DEFAULT '',          -- giáo viên: khối dạy
@@ -49,3 +51,39 @@ CREATE TABLE IF NOT EXISTS login_fails (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_login_fails ON login_fails(email, created_at);
+
+-- ══════════ Khóa học, quyền học, thanh toán ══════════
+-- (Worker cũng tự tạo các bảng này và thêm cột còn thiếu khi chạy, xem src/db.js)
+CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS courses (
+  id         TEXT PRIMARY KEY,                     -- ví dụ toan-11
+  title      TEXT NOT NULL,
+  grade      TEXT NOT NULL DEFAULT '',
+  price      INTEGER NOT NULL DEFAULT 0,           -- đồng; 0 là miễn phí
+  sort       INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Ai đã có quyền học khóa có phí (sau khi admin duyệt thanh toán)
+CREATE TABLE IF NOT EXISTS enrollments (
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id  TEXT NOT NULL REFERENCES courses(id),
+  source     TEXT NOT NULL DEFAULT 'payment',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, course_id)
+);
+
+-- Đơn mua khóa học: chuyển khoản theo mã QR, admin duyệt
+CREATE TABLE IF NOT EXISTS orders (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  code        TEXT NOT NULL UNIQUE,                -- nội dung chuyển khoản, ví dụ MM7K3QXP2A
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_id   TEXT NOT NULL REFERENCES courses(id),
+  amount      INTEGER NOT NULL,                    -- số tiền (đồng) lấy theo giá lúc tạo đơn
+  status      TEXT NOT NULL DEFAULT 'pending',     -- pending, paid, cancelled
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  decided_at  TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);

@@ -80,8 +80,9 @@
     roleLabel: function (u) {
       if (!u) return '';
       if (u.role === 'admin') return 'Quản trị viên';
-      if (u.role === 'teacher') return 'Giáo viên' + (u.approved ? '' : ' (chờ duyệt)');
-      return 'Học sinh lớp ' + u.grade;
+      var free = u.access === 'free' ? ' · Miễn phí toàn bộ' : '';
+      if (u.role === 'teacher') return 'Giáo viên' + (u.approved ? '' : ' (chờ duyệt)') + free;
+      return 'Học sinh' + (u.grade ? ' lớp ' + u.grade : '') + free;
     },
     initials: function (name) {
       var p = String(name || '?').trim().split(/\s+/);
@@ -125,11 +126,14 @@
         '</button>' +
         '<div class="acc-menu" id="acc-menu" role="menu" hidden>' +
           '<div class="acc-head"><span class="avatar' + (user.role === 'teacher' ? ' t' : '') + '">' + MM.initials(user.name) + '</span><div><b></b><small></small></div></div>' +
-          '<a role="menuitem" href="tai-khoan.html#ho-so">Hồ sơ của tôi</a>' +
-          '<a role="menuitem" href="tai-khoan.html#mat-khau">Đổi mật khẩu</a>' +
-          '<a role="menuitem" href="tong-quan.html">' + home + '</a>' +
-          (user.role === 'admin' ? '<a role="menuitem" href="admin.html">Trang quản trị</a>' : '') +
-          '<button role="menuitem" type="button" data-soon="Cài đặt thông báo">Cài đặt thông báo</button>' +
+          (user.role === 'admin'
+            ? '<a role="menuitem" href="admin.html">Trang quản trị</a>' +
+              '<a role="menuitem" href="admin.html#thanh-toan">Duyệt thanh toán</a>' +
+              '<a role="menuitem" href="khoa-hoc.html">Xem khóa học</a>'
+            : '<a role="menuitem" href="tai-khoan.html#ho-so">Hồ sơ của tôi</a>' +
+              '<a role="menuitem" href="tai-khoan.html#mat-khau">Đổi mật khẩu</a>' +
+              '<a role="menuitem" href="tong-quan.html">' + home + '</a>' +
+              '<button role="menuitem" type="button" data-soon="Cài đặt thông báo">Cài đặt thông báo</button>') +
           '<hr>' +
           '<button role="menuitem" type="button" class="danger" id="btn-logout">Đăng xuất</button>' +
         '</div>' +
@@ -190,18 +194,21 @@
           '<button class="btn btn-primary btn-block btn-lg" type="submit">Đăng nhập</button>' +
         '</form>' +
         '<div class="divider">hoặc</div>' +
-        '<button class="btn btn-google btn-block" type="button" data-soon="Đăng nhập bằng Google">Tiếp tục với Google</button>' +
+        '<button class="btn btn-google btn-block" type="button" id="am-google">Tiếp tục với Google</button>' +
         '<p class="am-foot">Chưa có tài khoản? <a class="link" id="am-signup" href="dang-nhap.html#dang-ky">Tạo tài khoản</a></p>' +
       '</div>';
     document.body.appendChild(m);
 
     m.querySelector('.am-close').onclick = closeAuth;
+    m.querySelector('#am-google').onclick = function () {
+      location.href = '/api/auth/google?next=' + encodeURIComponent(String(authNext).split('#')[0]);
+    };
     m.addEventListener('click', function (e) { if (e.target === m) closeAuth(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) closeAuth(); });
     m.querySelector('.am-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var em = m.querySelector('#am-email'), pw = m.querySelector('#am-pw');
-      var okE = EMAIL_RE.test(em.value.trim()), okP = !!pw.value;
+      var okE = EMAIL_RE.test(em.value.trim()) || em.value.trim().toLowerCase() === 'admin', okP = !!pw.value;
       m.querySelector('#am-email-err').textContent = okE ? '' : 'Nhập email đúng định dạng, ví dụ ban@gmail.com';
       m.querySelector('#am-pw-err').textContent = okP ? '' : 'Nhập mật khẩu';
       em.classList.toggle('invalid', !okE); pw.classList.toggle('invalid', !okP);

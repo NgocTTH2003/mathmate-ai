@@ -1,9 +1,13 @@
 /**
- * Tài khoản MathMate: đăng ký, đăng nhập, phiên, hồ sơ, đổi mật khẩu.
+ * Tài khoản MathMate: đăng ký, đăng nhập (email, Google, admin), phiên, hồ sơ, đổi mật khẩu.
  * - Mật khẩu: PBKDF2-SHA256, 100.000 vòng, salt riêng cho từng người.
  * - Phiên: mã ngẫu nhiên 32 byte trong cookie HttpOnly; DB chỉ lưu bản băm.
+ * - Admin: gõ "admin" ở ô email, mật khẩu là secret ADMIN_PASSWORD trên Cloudflare.
+ * - Google: OAuth 2.0, cần biến GOOGLE_CLIENT_ID và secret GOOGLE_CLIENT_SECRET.
  */
 const COOKIE = 'mm_session';
+const OAUTH_COOKIE = 'mm_oauth';
+const ADMIN_LOGIN = 'admin';
 const ITER = 100000;
 const DAY = 86400;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -41,10 +45,21 @@ function strongPassword(p) {
   return typeof p === 'string' && p.length >= 8 && p.length <= 128 && /[a-zA-Z]/.test(p) && /\d/.test(p);
 }
 
+// So sánh chuỗi bí mật (mật khẩu admin) không để lộ thông tin qua thời gian phản hồi
+async function safeEqual(a, b) {
+  const [x, y] = await Promise.all([a, b].map((s) => sha256(String(s))));
+  return sameBytes(x, y);
+}
+
+// Hồ sơ còn thiếu (thường gặp khi vừa đăng ký bằng Google)
+const needsProfile = (u) => (u.role === 'student' && !GRADES.has(u.grade)) || (u.role === 'teacher' && (u.school || '').length < 3);
+
 // Thông tin người dùng trả về cho trình duyệt (không bao giờ kèm mật khẩu)
 const publicUser = (u) => ({
   name: u.name, email: u.email, role: u.role, grade: u.grade,
   school: u.school, teach: u.teach, approved: !!u.approved,
+  access: u.role === 'admin' ? 'admin' : (u.access || 'standard'),
+  google: !!u.google_sub, hasPassword: !!u.pw_hash, needsProfile: needsProfile(u),
 });
 
 function readCookie(request, name) {
@@ -112,12 +127,29 @@ async function register(request, env, body) {
 async function login(request, env, body) {
   const email = str(body.email, 120).toLowerCase();
   const password = typeof body.password === 'string' ? body.password : '';
-  if (!EMAIL_RE.test(email) || !password) return json({ error: 'Email hoặc mật khẩu không đúng' }, 401);
+  const isAdminLogin = email === ADMIN_LOGIN;
+  if ((!isAdminLogin && !EMAIL_RE.test(email)) || !password) return json({ error: 'Email hoặc mật khẩu không đúng' }, 401);
 
   const fails = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM login_fails WHERE email = ? AND created_at > datetime('now', '-15 minutes')`
   ).bind(email).first();
   if (fails && fails.n >= 5) return json({ error: 'Bạn đã nhập sai quá nhiều lần. Thử lại sau 15 phút nhé.' }, 429);
+
+  // Tài khoản admin toàn quyền: tên "admin", mật khẩu là secret ADMIN_PASSWORD
+  if (isAdminLogin) {
+    if (!env.ADMIN_PASSWORD || !(await safeEqual(password, env.ADMIN_PASSWORD))) {
+      await env.DB.prepare('INSERT INTO login_fails (email) VALUES (?)').bind(email).run();
+      return json({ error: 'Email hoặc mật khẩu không đúng' }, 401);
+    }
+    await env.DB.prepare('DELETE FROM login_fails WHERE email = ?').bind(email).run();
+    await env.DB.prepare(
+      `INSERT INTO users (email, name, role, approved, email_verified, pw_hash, pw_salt) VALUES (?, 'Quản trị viên', 'admin', 1, 1, '', '')
+       ON CONFLICT(email) DO UPDATE SET role = 'admin'`
+    ).bind(ADMIN_LOGIN).run();
+    const admin = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(ADMIN_LOGIN).first();
+    const cookie = await createSession(env, request, admin.id, body.remember !== false);
+    return json({ user: publicUser(admin) }, 200, { 'Set-Cookie': cookie });
+  }
 
   const user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
   // Vẫn tính băm khi không có tài khoản, để thời gian phản hồi giống nhau
@@ -157,8 +189,12 @@ async function updateProfile(env, user, body) {
 
 async function changePassword(request, env, user, body) {
   const cur = typeof body.current === 'string' ? body.current : '';
-  const check = await hashPassword(cur, user.pw_salt);
-  if (!sameBytes(check.hash, user.pw_hash)) return json({ error: 'Mật khẩu hiện tại không đúng', fields: { current: 'Mật khẩu hiện tại không đúng' } }, 400);
+  if (user.role === 'admin') return json({ error: 'Mật khẩu admin đổi bằng secret ADMIN_PASSWORD trên Cloudflare' }, 400);
+  // Tài khoản tạo bằng Google chưa có mật khẩu: được đặt mật khẩu lần đầu mà không cần mật khẩu cũ
+  if (user.pw_hash) {
+    const check = await hashPassword(cur, user.pw_salt);
+    if (!sameBytes(check.hash, user.pw_hash)) return json({ error: 'Mật khẩu hiện tại không đúng', fields: { current: 'Mật khẩu hiện tại không đúng' } }, 400);
+  }
   if (!strongPassword(body.password)) return json({ error: 'Mật khẩu mới chưa đủ mạnh', fields: { password: 'Mật khẩu mới cần ít nhất 8 ký tự, có cả chữ và số' } }, 400);
   if (body.password === cur) return json({ error: 'Mật khẩu mới phải khác mật khẩu hiện tại', fields: { password: 'Mật khẩu mới phải khác mật khẩu hiện tại' } }, 400);
   const pw = await hashPassword(body.password);
@@ -169,8 +205,90 @@ async function changePassword(request, env, user, body) {
   return json({ ok: true });
 }
 
+// ══════════ Đăng nhập bằng Google (OAuth 2.0) ══════════
+const safeNext = (n) => (typeof n === 'string' && /^[a-z0-9\-]+\.html(#[\w-]*)?$/i.test(n) ? n : 'tong-quan.html');
+const redirect = (url, cookies = []) => {
+  const h = new Headers({ Location: url, 'Cache-Control': 'no-store' });
+  cookies.forEach((c) => h.append('Set-Cookie', c));
+  return new Response(null, { status: 302, headers: h });
+};
+
+function googleStart(request, env) {
+  const url = new URL(request.url);
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return redirect('/dang-nhap.html?google=chua-cai-dat');
+  const state = hex(rand(16));
+  const role = url.searchParams.get('role') === 'teacher' ? 'teacher' : 'student';
+  const next = safeNext(url.searchParams.get('next'));
+  const secure = url.protocol === 'https:';
+  const cookie = `${OAUTH_COOKIE}=${state}.${role}.${encodeURIComponent(next)}; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=600${secure ? '; Secure' : ''}`;
+  const q = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + '/api/auth/google/callback',
+    response_type: 'code', scope: 'openid email profile', state, prompt: 'select_account',
+  });
+  return redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q, [cookie]);
+}
+
+async function googleCallback(request, env) {
+  const url = new URL(request.url);
+  const secure = url.protocol === 'https:';
+  const clear = `${OAUTH_COOKIE}=; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
+  const fail = (why) => redirect('/dang-nhap.html?google=' + why, [clear]);
+
+  const [state, role, nextEnc] = (readCookie(request, OAUTH_COOKIE) || '').split('.');
+  if (!state || !/^[0-9a-f]{32}$/.test(state) || url.searchParams.get('state') !== state) return fail('loi');
+  const code = url.searchParams.get('code');
+  if (!code) return fail('huy');
+
+  // Đổi mã lấy token trực tiếp giữa máy chủ MathMate và Google
+  const tokRes = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      code, client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: url.origin + '/api/auth/google/callback', grant_type: 'authorization_code',
+    }),
+  });
+  if (!tokRes.ok) return fail('loi');
+  const tok = await tokRes.json();
+  const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', { headers: { Authorization: 'Bearer ' + tok.access_token } });
+  if (!infoRes.ok) return fail('loi');
+  const g = await infoRes.json();
+  const email = str(g.email, 120).toLowerCase();
+  if (!g.sub || !EMAIL_RE.test(email) || g.email_verified === false) return fail('email');
+
+  let user = await env.DB.prepare('SELECT * FROM users WHERE google_sub = ?').bind(String(g.sub)).first();
+  if (!user) {
+    user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
+    if (user && user.role === 'admin') return fail('loi');
+    if (user) {
+      // Email đã đăng ký từ trước: gắn thêm Google vào tài khoản đó (Google đã xác minh email).
+      // Nếu email đó chưa từng được xác minh, có thể người khác đã đăng ký giả bằng email này:
+      // xóa mật khẩu cũ và đăng xuất mọi phiên cũ để chủ thật của email nắm toàn quyền.
+      if (!user.email_verified) {
+        await env.DB.batch([
+          env.DB.prepare(`UPDATE users SET pw_hash = '', pw_salt = '' WHERE id = ?`).bind(user.id),
+          env.DB.prepare('DELETE FROM sessions WHERE user_id = ?').bind(user.id),
+        ]);
+      }
+      await env.DB.prepare('UPDATE users SET google_sub = ?, email_verified = 1 WHERE id = ?').bind(String(g.sub), user.id).run();
+    } else {
+      const name = str(g.name || email.split('@')[0], 80);
+      const res = await env.DB.prepare(
+        `INSERT INTO users (email, name, role, google_sub, email_verified, pw_hash, pw_salt) VALUES (?, ?, ?, ?, 1, '', '')`
+      ).bind(email, name.length >= 2 ? name : 'Bạn mới', role === 'teacher' ? 'teacher' : 'student', String(g.sub)).run();
+      user = { id: res.meta.last_row_id };
+    }
+    user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first();
+  }
+  const session = await createSession(env, request, user.id, true);
+  const next = needsProfile(user) ? 'tai-khoan.html#ho-so' : safeNext(decodeURIComponent(nextEnc || ''));
+  return redirect('/dang-nhap.html?google=ok&next=' + encodeURIComponent(next), [clear, session]);
+}
+
 // Bộ định tuyến /api/auth/*
 export async function handleAuth(request, env, path) {
+  if (path === '/api/auth/google' && request.method === 'GET') return googleStart(request, env);
+  if (path === '/api/auth/google/callback' && request.method === 'GET') return googleCallback(request, env);
+
   // Chống giả mạo yêu cầu từ trang khác (CSRF): chỉ nhận yêu cầu từ chính web MathMate
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return json({ error: 'Yêu cầu không hợp lệ' }, 403);

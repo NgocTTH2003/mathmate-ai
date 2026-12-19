@@ -1,0 +1,17 @@
+# Mẫu biến môi trường. Chép thành .dev.vars để chạy thử trên máy (wrangler dev).
+# Trên Cloudflare, đặt từng biến bằng: npx wrangler secret put TEN_BIEN
+
+# Mật khẩu tài khoản "admin" (toàn quyền)
+ADMIN_PASSWORD=doi-mat-khau-manh-o-day
+
+# Đăng nhập bằng Google (Google Cloud Console > APIs & Services > Credentials > OAuth client ID)
+GOOGLE_CLIENT_ID=xxxxxxxxxxxx.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=xxxxxxxxxxxxxxxx
+
+# Tài khoản ngân hàng nhận tiền (mã QR VietQR)
+# BANK_BIN: mã ngân hàng 6 số, ví dụ MB Bank 970422, Vietcombank 970436, Techcombank 970407,
+#           BIDV 970418, VietinBank 970415, ACB 970416, TPBank 970423, VPBank 970432, Agribank 970405
+BANK_BIN=970422
+BANK_ACCOUNT=0123456789
+BANK_ACCOUNT_NAME=NGUYEN VAN A
+BANK_NAME=MB Bank

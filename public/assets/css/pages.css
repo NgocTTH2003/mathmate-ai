@@ -530,3 +530,42 @@ a.lesson:hover h4{color:var(--violet-2)}
 /* Nút loa trên video: to hơn */
 .sound-btn{width:52px;height:52px;right:16px;bottom:16px}
 .sound-btn svg{width:24px;height:24px}
+/* ══════════ Quyền học khóa học và thanh toán QR ══════════ */
+.access-box{display:flex;flex-direction:column;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.access-box p{font-size:.9rem}
+.access-box .price{font-family:var(--f-head);font-size:1.7rem;font-weight:700;color:var(--text)}
+.access-box .pill{align-self:flex-start}
+.pill-amber{background:rgba(255,194,102,.12);color:var(--amber);border-color:rgba(255,194,102,.35)}
+a[data-locked]{opacity:.6}
+a[data-locked]::after{content:" (cần mua)";font-weight:500}
+.pay-dialog{max-width:460px;text-align:left}
+.pay-dialog h2{text-align:center}
+.pay-dialog .am-sub{text-align:center}
+.pay-qr{width:230px;max-width:100%;margin:4px auto 16px;padding:10px;background:#fff;border-radius:14px}
+.pay-qr svg{display:block;width:100%;height:auto}
+.pay-info{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:12px 14px;border:1px solid var(--line-2);border-radius:14px}
+.pay-info > div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;padding:5px 0}
+.pay-info > div + div{border-top:1px dashed var(--line)}
+.pay-info dt{font-size:.84rem;color:var(--text-3)}
+.pay-info dd{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--text);word-break:break-all}
+.pay-code{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--amber)}
+.pay-copy{height:28px;padding:0 10px;font-size:.78rem}
+.pay-warn{font-size:.85rem;line-height:1.5;padding:10px 12px;border-radius:12px;background:rgba(255,107,138,.08);border:1px solid rgba(255,107,138,.3);color:var(--text-2);margin-bottom:12px}
+.pay-note{font-size:.85rem;color:var(--text-3);margin-bottom:14px}
+.pay-actions{display:flex;flex-direction:column;gap:8px}
+
+/* ══════════ Trang quản trị: tab, bảng, duyệt đơn ══════════ */
+.adm-tabs{margin:0 0 18px}
+.adm-badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:4px;border-radius:99px;background:var(--coral);color:#fff;font-size:.75rem}
+.adm-tab{padding-bottom:40px}
+.adm-guide{padding:14px 16px;margin-bottom:14px;font-size:.9rem;color:var(--text-2);line-height:1.55}
+.adm-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.adm-bar .grade-tabs{margin:0}
+.adm-bar .input{flex:1;min-width:200px;max-width:420px}
+.adm-table{padding:8px 12px;overflow-x:auto}
+.adm-table .ev-table td{vertical-align:middle}
+.adm-acts{display:flex;gap:6px;flex-wrap:wrap}
+.adm-check{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;cursor:pointer}
+.adm-select{height:38px;min-width:230px;font-size:.86rem}
+.adm-price{width:150px;height:38px}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}

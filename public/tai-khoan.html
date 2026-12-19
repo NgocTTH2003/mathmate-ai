@@ -135,6 +135,11 @@
   document.getElementById('pf-student').hidden=isT;document.getElementById('pf-teacher').hidden=!isT;
   if(isT)document.getElementById('pf-school').value=u.school||'';
   else{var g=document.querySelector('input[name="pf-grade"][value="'+u.grade+'"]');if(g)g.checked=true}
+  // Vừa đăng ký bằng Google: nhắc chọn lớp hoặc nhập trường
+  if(new URLSearchParams(location.search).get('hoan-tat')||u.needsProfile)toast(isT?'Bạn nhập tên trường đang dạy rồi bấm Lưu để hoàn tất hồ sơ nhé.':'Bạn chọn lớp đang học rồi bấm Lưu để hoàn tất hồ sơ nhé.');
+  // Tài khoản Google chưa có mật khẩu: đặt mật khẩu lần đầu không cần mật khẩu cũ
+  var noPw=u.hasPassword===false;
+  if(noPw){var cf=document.getElementById('pw-cur').closest('.field');if(cf)cf.hidden=true}
 
   function setErr(id,msg){
     var i=document.getElementById(id),m=document.querySelector('.error-msg[data-for="'+id+'"]');
@@ -179,7 +184,7 @@
   document.getElementById('form-pw').addEventListener('submit',function(e){
     e.preventDefault();
     var c=document.getElementById('pw-cur').value,n=np.value,n2=document.getElementById('pw-new2').value;
-    var ok=setErr('pw-cur',c?'':'Nhập mật khẩu hiện tại');
+    var ok=setErr('pw-cur',c||noPw?'':'Nhập mật khẩu hiện tại');
     ok=setErr('pw-new',(n.length>=8&&/[a-zA-Z]/.test(n)&&/\d/.test(n))?'':'Mật khẩu mới cần ít nhất 8 ký tự, có cả chữ và số')&&ok;
     if(ok&&n===c)ok=setErr('pw-new','Mật khẩu mới phải khác mật khẩu hiện tại');
     ok=setErr('pw-new2',n&&n===n2?'':'Hai mật khẩu mới chưa khớp')&&ok;
@@ -191,6 +196,7 @@
         if(!r.data.fields)toast(r.data.error||'Không đổi được mật khẩu','err');return;
       }
       form.reset();meter.dataset.level=0;
+      if(noPw){noPw=false;u.hasPassword=true;MM.setUser(u);var cf2=document.getElementById('pw-cur').closest('.field');if(cf2)cf2.hidden=false}
       toast('Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.','ok');
     },function(){toast('Không kết nối được máy chủ, bạn thử lại nhé.','err')});
   });
