@@ -16,6 +16,7 @@ import { handleAuth, currentUser } from './auth.js';
 import { ensureSchema } from './db.js';
 import { hasAccess, isAdminUser, listCourses, handleOrders, handleAdminManage } from './billing.js';
 import { handleAdminLogins } from './logins.js';
+import { handleBank, handleExams } from './exams.js';
 
 const EVENT_TYPES = new Set(['page_view', 'signup', 'login', 'practice_submit', 'soon_click']);
 const ROLES = new Set(['guest', 'student', 'teacher']);
@@ -152,9 +153,9 @@ async function stats(env, body) {
   });
 }
 
-async function readBody(request) {
+async function readBody(request, limit = 4000) {
   const text = await request.text();
-  if (text.length > 4000) return null;
+  if (text.length > limit) return null;
   try { return text ? JSON.parse(text) : {}; } catch (_) { return null; }
 }
 
@@ -166,12 +167,14 @@ async function api(request, env, path) {
   if (origin && origin !== new URL(request.url).origin) return json({ error: 'Yêu cầu không hợp lệ' }, 403);
 
   if (path === '/api/track') return track(request, env);
-  const body = await readBody(request);
+  const body = await readBody(request, path.startsWith('/api/bank/') ? 60000 : path === '/api/exams/submit' ? 30000 : 4000);
   if (body === null) return json({ error: 'Dữ liệu không hợp lệ' }, 400);
   const user = await currentUser(request, env);
 
   if (path === '/api/courses') return listCourses(env, user);
   if (path.startsWith('/api/orders/')) return handleOrders(request, env, path, user, body);
+  if (path.startsWith('/api/exams/')) { const r = await handleExams(env, path, user, body); if (r) return r; }
+  if (path.startsWith('/api/bank/')) { const r = await handleBank(env, path, user, body); if (r) return r; }
 
   if (path.startsWith('/api/admin/')) {
     if (!(await isAdmin(request, env, user))) {

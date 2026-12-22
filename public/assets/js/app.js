@@ -263,7 +263,7 @@
     // Vào thẳng một trang cần đăng nhập → làm mờ trang và hiện hộp đăng nhập
     if (needsLogin(location.pathname)) {
       document.body.classList.add('gated');
-      openAuth(pageKey(location.pathname) + '.html' + location.hash, true);
+      openAuth(pageKey(location.pathname) + '.html' + location.search + location.hash, true);
     }
   }
 

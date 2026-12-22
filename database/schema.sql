@@ -110,3 +110,76 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
+
+-- ══════════ Ngân hàng câu hỏi, đề, lượt làm bài (xem src/exams.js) ══════════
+CREATE TABLE IF NOT EXISTS questions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  type        TEXT NOT NULL,
+  level       TEXT NOT NULL DEFAULT 'th',
+  grade       TEXT NOT NULL,
+  chapter     TEXT NOT NULL,
+  lesson      TEXT NOT NULL,
+  content     TEXT NOT NULL,
+  solution    TEXT NOT NULL DEFAULT '',
+  data        TEXT NOT NULL DEFAULT '{}',
+  src         TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_questions_lesson ON questions(lesson);
+CREATE INDEX IF NOT EXISTS idx_questions_owner ON questions(owner_id);
+CREATE TABLE IF NOT EXISTS exams (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  title       TEXT NOT NULL,
+  kind        TEXT NOT NULL DEFAULT 'exercise',
+  grade       TEXT NOT NULL,
+  chapter     TEXT NOT NULL,
+  lesson      TEXT NOT NULL,
+  minutes     INTEGER NOT NULL DEFAULT 0,
+  status      TEXT NOT NULL DEFAULT 'draft',
+  src         TEXT,
+  created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_exams_status ON exams(status, grade);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_questions_src ON questions(src) WHERE src IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS idx_exams_src ON exams(src) WHERE src IS NOT NULL;
+CREATE TABLE IF NOT EXISTS exam_items (
+  exam_id     INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id),
+  sort        INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (exam_id, question_id)
+);
+CREATE INDEX IF NOT EXISTS idx_exam_items_q ON exam_items(question_id);
+CREATE TABLE IF NOT EXISTS attempts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  exam_id     INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score       REAL NOT NULL,
+  max         REAL NOT NULL,
+  ten         REAL NOT NULL,
+  right_count INTEGER NOT NULL DEFAULT 0,
+  total       INTEGER NOT NULL DEFAULT 0,
+  seconds     INTEGER NOT NULL DEFAULT 0,
+  answers     TEXT NOT NULL DEFAULT '{}',
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, exam_id);
+CREATE INDEX IF NOT EXISTS idx_attempts_exam ON attempts(exam_id);
+
+-- Bài giảng lý thuyết (nạp từ file ly-thuyet-*.md)
+CREATE TABLE IF NOT EXISTS lessons (
+  lesson      TEXT PRIMARY KEY,
+  owner_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  grade       TEXT NOT NULL,
+  chapter     TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  summary     TEXT NOT NULL DEFAULT '',
+  minutes     INTEGER NOT NULL DEFAULT 0,
+  body        TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'draft',
+  src         TEXT,
+  updated_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);

@@ -75,11 +75,12 @@
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/curriculum.js"></script>
 <script src="assets/js/qrcode.js"></script>
 <script src="assets/js/pay.js"></script>
 <script>
 document.querySelectorAll('details.chapter.is-soon').forEach(function(d){
-  d.addEventListener('toggle',function(){ if(d.open) d.open=false; });
+  d.addEventListener('toggle',function(){ if(d.open&&d.classList.contains('is-soon')) d.open=false; });
 });
 
 // Quyền học khóa này: miễn phí, đã mua, đang chờ duyệt, hoặc cần mua
@@ -113,6 +114,41 @@ document.querySelectorAll('details.chapter.is-soon').forEach(function(d){
     });
   }
   load();
+})();
+
+// ══ Bài giảng và bài luyện tập đã xuất bản (nạp từ thư mục de-thi) ══
+(function(){
+  var Cu=window.MMCurriculum;if(!Cu)return;
+  function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
+  var DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>';
+  var PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  Promise.all([MM.api('/api/exams/lessons',{grade:'11'}),MM.api('/api/exams/list',{grade:'11'})]).then(function(rs){
+    if(!rs[0].ok||!rs[1].ok)return;
+    var les={},exs={},chs={};
+    rs[0].data.lessons.forEach(function(l){les[l.lesson]=l;chs[l.chapter]=1});
+    rs[1].data.exams.forEach(function(e){(exs[e.lesson]=exs[e.lesson]||[]).push(e);chs[e.chapter]=1});
+    document.querySelectorAll('.chapters details.chapter').forEach(function(d){
+      var n=(d.querySelector('.ch-num')||{}).textContent;if(!chs[n]||n==='1')return;
+      var list=Cu.lessonsOf('11',n),open=0;
+      var html='<ul class="lessons">'+list.map(function(x){
+        var L=les[x.id],E=exs[x.id]||[],acts='';
+        if(L||E.length)open++;
+        if(E.length)acts+='<a class="btn btn-ghost btn-sm" href="lam-de.html?id='+E[0].id+'">Luyện tập</a>';
+        if(L)acts+='<a class="btn btn-primary btn-sm" href="bai-giang.html?bai='+x.id+'">Vào học</a>';
+        var sub=L?(L.summary||'Lý thuyết và ví dụ có lời giải')+(E.length?' · '+E[0].count+' câu luyện tập':''):E.length?E[0].count+' câu luyện tập'+(E[0].minutes?', '+E[0].minutes+' phút':''):'Đang biên soạn';
+        return '<li class="lesson'+(L||E.length?'':' is-soon')+'"><span class="lesson-ico">'+(L?PLAY:DOC)+'</span><div><h4>'+esc(x.label)+'</h4><p>'+esc(sub)+'</p></div>'+
+          '<div class="lesson-actions">'+(acts||'<span class="soon">Sắp ra mắt</span>')+'</div></li>';
+      }).join('')+'</ul>';
+      d.classList.remove('is-soon');d.removeAttribute('data-soon');
+      var sum=d.querySelector('summary'),soon=sum.querySelector('.soon');
+      if(soon)soon.outerHTML='<span class="pill pill-mint">Đang mở</span>';
+      var blank=sum.lastElementChild;if(blank&&blank.tagName==='SPAN'&&!blank.className)blank.remove();
+      if(!sum.querySelector('.chev'))sum.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>');
+      var old=d.querySelector('ul.lessons');if(old)old.remove();
+      d.insertAdjacentHTML('beforeend',html);
+      var p=sum.querySelector('p');if(p)p.textContent=list.length+' bài, '+open+' bài đã mở';
+    });
+  });
 })();
 </script>
 </body>

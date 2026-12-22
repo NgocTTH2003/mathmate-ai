@@ -694,3 +694,47 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
   .log-tbl tr.fail td{background:none}
   .log-tbl tr.fail{background:rgba(255,107,107,.05)}
 }
+
+/* ══ Bài giảng lý thuyết (nạp từ file ly-thuyet-*.md) ══ */
+.lt-msg{max-width:640px;margin:56px auto;padding:36px;text-align:center}
+.preview-note{margin:8px 0 14px;padding:10px 14px;border-radius:12px;background:rgba(255,194,102,.1);border:1px solid rgba(255,194,102,.35);color:var(--amber);font-size:.9rem}
+.lt-body{font-size:1.02rem;line-height:1.75;color:var(--text-2)}
+.lt-body h2{font-size:1.4rem;color:var(--text);margin:44px 0 14px;padding-top:6px;scroll-margin-top:96px}
+.lt-body h2:first-child{margin-top:8px}
+.lt-body h3{font-size:1.1rem;color:var(--text);margin:26px 0 10px;scroll-margin-top:96px}
+.lt-body p{margin:0 0 12px}
+.lt-body ul{margin:0 0 14px;padding-left:22px}
+.lt-body li{margin:6px 0}
+.lt-body strong{color:var(--text)}
+.lt-body .katex-display{margin:.7em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.lt-box{--c:var(--violet-2);--bg:rgba(124,92,255,.07);margin:18px 0;padding:16px 20px;border-radius:var(--r-md);background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--c)}
+.lt-box>p:last-child,.lt-box>ul:last-child{margin-bottom:0}
+.lt-box-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lt-box-h b{color:var(--text);font-size:1rem}
+.lt-tag{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:.74rem;font-weight:700;letter-spacing:.02em;color:var(--c);border:1px solid currentColor;white-space:nowrap}
+.lt-dinh-nghia,.lt-dinh-ly{--c:var(--violet-2);--bg:rgba(124,92,255,.08)}
+.lt-tinh-chat,.lt-cong-thuc{--c:#7fb2ff;--bg:rgba(110,160,255,.07)}
+.lt-chu-y,.lt-nhan-xet{--c:var(--amber);--bg:rgba(255,194,102,.06)}
+.lt-sai-lam{--c:var(--coral);--bg:rgba(255,107,107,.06)}
+.lt-meo{--c:var(--mint);--bg:rgba(52,211,163,.06)}
+.lt-vi-du{--c:var(--text-2);--bg:rgba(21,17,53,.6)}
+.lt-vi-du.seen .lt-tag::after{content:" ✓";color:var(--mint)}
+.lt-sol{margin-top:10px;border-top:1px dashed var(--line-2);padding-top:10px}
+.lt-sol summary{cursor:pointer;font-weight:600;color:var(--violet-2);list-style:none;display:inline-flex;align-items:center;gap:6px}
+.lt-sol summary::-webkit-details-marker{display:none}
+.lt-sol summary::before{content:"▸";transition:transform .15s}
+.lt-sol[open] summary::before{transform:rotate(90deg)}
+.lt-sol[open] summary{margin-bottom:8px}
+@media (max-width:560px){.lt-box{padding:14px 14px}.lt-body h2{font-size:1.25rem}}
+
+/* ══════════ Góc học tập: Khóa học của bạn ══════════ */
+.my-courses{padding:20px 22px;margin:0 0 20px}
+.mc-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.mc-head h2{font-size:1.1rem;margin:0}
+.mc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mc-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.02)}
+.mc-card b{color:var(--text);font-family:var(--f-head)}
+.mc-card.is-own{border-color:rgba(52,211,163,.4)}
+.mc-card.is-soon{opacity:.65}
+.mc-price{font-family:var(--f-head);font-weight:700;font-size:1.05rem;color:var(--text)}
+.mc-act{margin-top:auto;padding-top:4px}

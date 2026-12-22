@@ -55,7 +55,10 @@
 
   <!-- HỌC SINH -->
   <div id="view-student" hidden>
-  <div class="panel note" id="grade-wait" hidden style="margin:0 0 20px;padding:16px 18px;font-size:.93rem"></div>
+  <section class="panel my-courses" id="my-courses" hidden>
+    <div class="mc-head"><h2>Khóa học của bạn</h2><span class="small">Chọn khóa muốn học, mua bao nhiêu khóa cũng được</span></div>
+    <div class="mc-grid" id="mc-grid"></div>
+  </section>
   <div class="dash">
     <div class="col">
       <section class="panel continue">
@@ -124,6 +127,37 @@
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/pay.js"></script>
+<script>
+// ══ Khóa học của bạn: không cần chọn lớp từ đầu, học sinh tự mua từng khóa sau khi đăng nhập ══
+(function(){
+  var user=MM.getUser();if(!user||user.role==='teacher')return;
+  // Khóa đã có nội dung để học. Khi soạn xong khóa mới thì thêm mã khóa vào đây.
+  var READY={'toan-11':1};
+  var LINK={'toan-11':'khoa-hoc.html'};
+  function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
+  var sec=document.getElementById('my-courses'),grid=document.getElementById('mc-grid');
+  function load(){
+    MM.api('/api/courses',{}).then(function(r){
+      if(!r.ok)return;
+      // Khóa đang học lên trước, rồi khóa có thể mua, cuối cùng là khóa sắp ra mắt
+      function rank(c){return READY[c.id]?(c.access?0:1):2}
+      var cs=(r.data.courses||[]).map(function(c,i){c._i=i;return c}).sort(function(a,b){return rank(a)-rank(b)||a._i-b._i});
+      grid.innerHTML=cs.map(function(c){
+        var ready=!!READY[c.id],st,act;
+        if(!ready){st='<span class="pill">Sắp ra mắt</span>';act='<span class="small">Đang biên soạn</span>'}
+        else if(c.access){st='<span class="pill pill-mint">'+(c.price>0?'Đã mua':'Miễn phí')+'</span>';act='<a class="btn btn-primary btn-sm" href="'+(LINK[c.id]||'khoa-hoc.html')+'">Vào học</a>'}
+        else if(c.pending){st='<span class="pill pill-amber">Chờ xác nhận</span>';act='<button class="btn btn-ghost btn-sm" type="button" data-buy="'+esc(c.id)+'">Xem mã QR</button>'}
+        else{st='<span class="mc-price">'+MM.vnd(c.price)+'</span>';act='<button class="btn btn-primary btn-sm" type="button" data-buy="'+esc(c.id)+'">Mua khóa học</button>'}
+        return '<div class="mc-card'+(c.access&&ready?' is-own':'')+(ready?'':' is-soon')+'"><b>'+esc(c.title)+'</b>'+st+'<div class="mc-act">'+act+'</div></div>';
+      }).join('');
+      sec.hidden=false;
+    });
+  }
+  grid.addEventListener('click',function(e){var b=e.target.closest('[data-buy]');if(b)MM.buyCourse(b.dataset.buy,load)});
+  load();
+})();
+</script>
 <script>
 (function(){
   var d=new Date(),days=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
@@ -133,10 +167,6 @@
   if(user){
     document.getElementById('hello').textContent=(view==='teacher'?'Chào thầy cô ':'Chào ')+user.name.split(' ').pop()+'!';
     document.getElementById('role-pill').textContent=MM.roleLabel(user);
-    if(view==='student'&&String(user.grade)!=='11'){
-      var w=document.getElementById('grade-wait');w.hidden=false;
-      w.textContent='Toán lớp '+user.grade+' sắp ra mắt. Trong lúc chờ, bạn có thể học thử Toán 11 bên dưới.';
-    }
   }else{
     document.getElementById('hello').textContent='Góc học tập';
     document.getElementById('role-pill').textContent='Bạn chưa đăng nhập';

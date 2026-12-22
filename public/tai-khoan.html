@@ -45,7 +45,7 @@
           <div class="field"><label for="pf-in-name">Họ và tên</label><input class="input" id="pf-in-name" autocomplete="name" required><span class="error-msg" data-for="pf-in-name"></span></div>
           <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" type="email" readonly><span class="hint">Đổi email sắp ra mắt.</span></div>
           <fieldset class="field" id="pf-student" style="border:0" hidden>
-            <legend style="font-size:.88rem;font-weight:600;margin-bottom:7px">Lớp đang học</legend>
+            <legend style="font-size:.88rem;font-weight:600;margin-bottom:7px">Lớp đang học <span class="small" style="font-weight:400">(không bắt buộc)</span></legend>
             <div class="grade-pick">
               <label><input type="radio" name="pf-grade" value="9">9</label><label><input type="radio" name="pf-grade" value="10">10</label>
               <label><input type="radio" name="pf-grade" value="11">11</label><label><input type="radio" name="pf-grade" value="12">12</label>
@@ -135,8 +135,8 @@
   document.getElementById('pf-student').hidden=isT;document.getElementById('pf-teacher').hidden=!isT;
   if(isT)document.getElementById('pf-school').value=u.school||'';
   else{var g=document.querySelector('input[name="pf-grade"][value="'+u.grade+'"]');if(g)g.checked=true}
-  // Vừa đăng ký bằng Google: nhắc chọn lớp hoặc nhập trường
-  if(new URLSearchParams(location.search).get('hoan-tat')||u.needsProfile)toast(isT?'Bạn nhập tên trường đang dạy rồi bấm Lưu để hoàn tất hồ sơ nhé.':'Bạn chọn lớp đang học rồi bấm Lưu để hoàn tất hồ sơ nhé.');
+  // Giáo viên vừa đăng ký bằng Google: nhắc nhập trường
+  if(isT&&(new URLSearchParams(location.search).get('hoan-tat')||u.needsProfile))toast('Bạn nhập tên trường đang dạy rồi bấm Lưu để hoàn tất hồ sơ nhé.');
   // Tài khoản Google chưa có mật khẩu: đặt mật khẩu lần đầu không cần mật khẩu cũ
   var noPw=u.hasPassword===false;
   if(noPw){var cf=document.getElementById('pw-cur').closest('.field');if(cf)cf.hidden=true}

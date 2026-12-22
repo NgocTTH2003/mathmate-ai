@@ -74,6 +74,7 @@
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/curriculum.js"></script>
 <script>
 (function(){
   var user=MM.getUser();
@@ -96,7 +97,44 @@
   tabs.forEach(function(b){b.onclick=function(){pick(b.dataset.g)}});
   document.getElementById('back-11').onclick=function(){pick('11')};
   pick(user&&user.role==='student'&&user.grade?String(user.grade):'11');
-  document.querySelectorAll('details.chapter.is-soon').forEach(function(d){d.addEventListener('toggle',function(){if(d.open)d.open=false})});
+  document.querySelectorAll('details.chapter.is-soon').forEach(function(d){d.addEventListener('toggle',function(){if(d.open&&d.classList.contains('is-soon'))d.open=false})});
+
+  // ══ Đề và bài tập đã xuất bản (nạp từ thư mục de-thi) ══
+  function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+  function sc(b){
+    if(!b)return '<span class="set-score none">Chưa làm</span>';
+    return '<span class="set-score '+(b.ten>=8?'good':'mid')+'">Điểm cao nhất: '+(Math.round(b.ten*10)/10).toString().replace('.',',')+'/10</span>';
+  }
+  function setHtml(e){
+    var C=window.MMCurriculum,lb=C?C.lessonLabel(e.lesson):'';
+    return '<div class="set"><div><h4>'+esc(e.title)+'</h4><p>'+(lb&&e.title.indexOf(lb)<0?esc(lb)+' · ':'')+e.count+' câu'+(e.minutes?', '+e.minutes+' phút':'')+'</p></div>'+sc(e.best)+
+      '<a class="btn btn-primary btn-sm" href="lam-de.html?id='+e.id+'">Làm bài</a></div>';
+  }
+  MM.api('/api/exams/list',{grade:'11'}).then(function(r){
+    if(!r.ok)return;
+    var list=r.data.exams||[],by={};
+    list.forEach(function(e){(by[e.chapter]=by[e.chapter]||[]).push(e)});
+    document.querySelectorAll('#grade-11 details.chapter').forEach(function(d){
+      var n=(d.querySelector('.ch-num')||{}).textContent,ex=by[n];if(!ex)return;
+      var html=ex.map(setHtml).join('');
+      if(d.classList.contains('is-soon')){
+        d.classList.remove('is-soon');d.removeAttribute('data-soon');
+        var sum=d.querySelector('summary'),soon=sum.querySelector('.soon');
+        if(soon)soon.outerHTML='<span class="pill pill-mint">Đang mở</span>';
+        var blank=sum.lastElementChild;if(blank&&blank.tagName==='SPAN'&&!blank.className)blank.remove();
+        sum.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>');
+        d.insertAdjacentHTML('beforeend','<div>'+html+'</div>');
+      }else{
+        var box=d.querySelector('summary').nextElementSibling;if(box)box.insertAdjacentHTML('afterbegin',html);
+      }
+      var p=d.querySelector('summary p');if(p)p.textContent=ex.length+' bài luyện tập đã mở';
+    });
+    // Đề kiểm tra lên đầu cột "Đề tổng hợp"
+    var aside=document.querySelector('.exam-list h2');
+    list.filter(function(e){return e.kind==='exam'}).reverse().forEach(function(e){
+      aside.insertAdjacentHTML('afterend','<a class="panel exam" href="lam-de.html?id='+e.id+'" style="display:block"><span class="pill pill-mint">Đang mở</span><h3>'+esc(e.title)+'</h3><p>'+e.count+' câu'+(e.minutes?', '+e.minutes+' phút':'')+(e.best?' · Điểm cao nhất '+(Math.round(e.best.ten*10)/10).toString().replace('.',',')+'/10':'')+'</p></a>');
+    });
+  });
 })();
 </script>
 </body>

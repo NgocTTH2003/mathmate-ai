@@ -8,3 +8,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 documents/
+
+# Đề và đáp án: chỉ giữ trên máy (kho GitHub đang công khai)
+de-thi/toan-*/

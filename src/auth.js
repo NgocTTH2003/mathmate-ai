@@ -55,7 +55,8 @@ async function safeEqual(a, b) {
 }
 
 // Hồ sơ còn thiếu (thường gặp khi vừa đăng ký bằng Google)
-const needsProfile = (u) => (u.role === 'student' && !GRADES.has(u.grade)) || (u.role === 'teacher' && (u.school || '').length < 3);
+// Học sinh không bắt buộc chọn lớp: tự chọn khóa học muốn mua sau khi đăng nhập
+const needsProfile = (u) => u.role === 'teacher' && (u.school || '').length < 3;
 
 // Thông tin người dùng trả về cho trình duyệt (không bao giờ kèm mật khẩu)
 const publicUser = (u) => ({
@@ -123,7 +124,6 @@ async function register(request, env, body) {
   if (!EMAIL_RE.test(email)) errors.email = 'Nhập email đúng định dạng, ví dụ ban@gmail.com';
   if (!strongPassword(body.password)) errors.password = 'Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số';
   const grade = str(body.grade, 4), school = str(body.school, 120), teach = str(body.teach, 20);
-  if (role === 'student' && !GRADES.has(grade)) errors.grade = 'Chọn lớp bạn đang học';
   if (role === 'teacher' && school.length < 3) errors.school = 'Nhập tên trường bạn đang dạy';
   if (role === 'teacher' && !TEACH.has(teach)) errors.teach = 'Chọn khối lớp';
   if (Object.keys(errors).length) return json({ error: 'Thông tin chưa hợp lệ', fields: errors }, 400);
@@ -134,7 +134,7 @@ async function register(request, env, body) {
   const pw = await hashPassword(body.password);
   const res = await env.DB.prepare(
     `INSERT INTO users (email, name, role, grade, school, teach, pw_hash, pw_salt) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(email, name, role, role === 'student' ? grade : '', role === 'teacher' ? school : '', role === 'teacher' ? teach : '', pw.hash, pw.salt).run();
+  ).bind(email, name, role, role === 'student' && GRADES.has(grade) ? grade : '', role === 'teacher' ? school : '', role === 'teacher' ? teach : '', pw.hash, pw.salt).run();
   const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(res.meta.last_row_id).first();
   const cookie = await createSession(env, request, user.id, true);
   await logLogin(env, request, { userId: user.id, email, event: 'register' });
@@ -207,7 +207,7 @@ async function updateProfile(env, user, body) {
   let grade = user.grade, school = user.school;
   if (user.role === 'student') {
     grade = str(body.grade, 4);
-    if (!GRADES.has(grade)) errors.grade = 'Chọn lớp bạn đang học';
+    if (grade && !GRADES.has(grade)) errors.grade = 'Lớp không hợp lệ';
   } else if (user.role === 'teacher') {
     school = str(body.school, 120);
     if (school.length < 3) errors.school = 'Nhập tên trường bạn đang dạy';
@@ -237,7 +237,7 @@ async function changePassword(request, env, user, body) {
 }
 
 // ══════════ Đăng nhập bằng Google (OAuth 2.0) ══════════
-const safeNext = (n) => (typeof n === 'string' && /^[a-z0-9\-]+\.html(#[\w-]*)?$/i.test(n) ? n : 'tong-quan.html');
+const safeNext = (n) => (typeof n === 'string' && /^[a-z0-9\-]+\.html(\?[\w.=&-]{0,80})?(#[\w-]*)?$/i.test(n) ? n : 'tong-quan.html');
 const redirect = (url, cookies = []) => {
   const h = new Headers({ Location: url, 'Cache-Control': 'no-store' });
   cookies.forEach((c) => h.append('Set-Cookie', c));
@@ -265,7 +265,8 @@ async function googleCallback(request, env) {
   const clear = `${OAUTH_COOKIE}=; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
   const fail = (why) => redirect('/dang-nhap.html?google=' + why, [clear]);
 
-  const [state, role, nextEnc] = (readCookie(request, OAUTH_COOKIE) || '').split('.');
+  const [state, role, ...rest] = (readCookie(request, OAUTH_COOKIE) || '').split('.');
+  const nextEnc = rest.join('.');
   if (!state || !/^[0-9a-f]{32}$/.test(state) || url.searchParams.get('state') !== state) return fail('loi');
   const code = url.searchParams.get('code');
   if (!code) return fail('huy');

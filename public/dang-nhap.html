@@ -82,18 +82,6 @@
             </div>
           </fieldset>
 
-          <fieldset class="field" id="grp-student" style="border:0">
-            <legend style="font-size:.88rem;font-weight:600;margin-bottom:7px">Bạn đang học lớp mấy?</legend>
-            <div class="grade-pick">
-              <label><input type="radio" name="grade" value="9">9</label>
-              <label><input type="radio" name="grade" value="10">10</label>
-              <label><input type="radio" name="grade" value="11">11</label>
-              <label><input type="radio" name="grade" value="12">12</label>
-            </div>
-            <p class="note" id="grade-note" hidden></p>
-            <span class="error-msg" data-for="grade"></span>
-          </fieldset>
-
           <div id="grp-teacher" hidden>
             <div class="field">
               <label for="su-school">Trường đang dạy</label>
@@ -149,7 +137,7 @@
 (function(){
   var EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   // Trang cần quay lại sau khi đăng nhập/đăng ký (chỉ chấp nhận trang nội bộ)
-  var NEXT=(function(){var n=new URLSearchParams(location.search).get('next');return n&&/^[a-z0-9\-]+\.html(#[\w-]*)?$/i.test(n)?n:'tong-quan.html'})();
+  var NEXT=(function(){var n=new URLSearchParams(location.search).get('next');return n&&/^[a-z0-9\-]+\.html(\?[\w.=&-]{0,80})?(#[\w-]*)?$/i.test(n)?n:'tong-quan.html'})();
   // Chuyển tab
   var tabs={login:document.getElementById('tab-login'),signup:document.getElementById('tab-signup')};
   function show(which){
@@ -191,18 +179,11 @@
   }
   function val(id){return document.getElementById(id).value.trim()}
 
-  // Vai trò: học sinh chọn lớp, giáo viên nhập trường
+  // Vai trò: học sinh không cần chọn lớp (chọn khóa học sau khi đăng nhập), giáo viên nhập trường
   var fs=document.getElementById('form-signup');
   function role(){return fs.querySelector('input[name="role"]:checked').value}
   fs.querySelectorAll('input[name="role"]').forEach(function(r){r.addEventListener('change',function(){
-    var t=role()==='teacher';
-    document.getElementById('grp-student').hidden=t;document.getElementById('grp-teacher').hidden=!t;
-  })});
-  fs.querySelectorAll('input[name="grade"]').forEach(function(r){r.addEventListener('change',function(){
-    var n=document.getElementById('grade-note');
-    n.hidden=r.value==='11';
-    n.textContent='Toán lớp '+r.value+' sắp ra mắt. Trong lúc chờ, bạn có thể học thử Toán 11.';
-    setErr('grade','');
+    document.getElementById('grp-teacher').hidden=role()!=='teacher';
   })});
 
   // Quay về từ Google: lấy thông tin tài khoản rồi chuyển tiếp
@@ -257,21 +238,19 @@
   fs.addEventListener('submit',function(e){
     e.preventDefault();
     var p=document.getElementById('su-pw').value,r=role();
-    var g=fs.querySelector('input[name="grade"]:checked');
     var ok=true;
-    if(r==='student'){ok=setErr('grade',g?'':'Chọn lớp bạn đang học')&&ok}
-    else{ok=setErr('su-school',val('su-school').length>=3?'':'Nhập tên trường bạn đang dạy')&&ok}
+    if(r==='teacher')ok=setErr('su-school',val('su-school').length>=3?'':'Nhập tên trường bạn đang dạy')&&ok;
     ok=setErr('su-name',val('su-name').length>=2?'':'Nhập họ và tên của bạn')&&ok;
     ok=setErr('su-email',EMAIL_RE.test(val('su-email'))?'':'Nhập email đúng định dạng, ví dụ ban@gmail.com')&&ok;
     ok=setErr('su-pw',(p.length>=8&&/[a-zA-Z]/.test(p)&&/\d/.test(p))?'':'Mật khẩu cần ít nhất 8 ký tự, có cả chữ và số')&&ok;
     ok=setErr('su-pw2',p&&p===document.getElementById('su-pw2').value?'':'Hai mật khẩu chưa khớp')&&ok;
     if(!ok)return;
     var body={name:val('su-name'),email:val('su-email'),password:p,role:r};
-    if(r==='student')body.grade=g.value;else{body.school=val('su-school');body.teach=document.getElementById('su-teach').value}
+    if(r==='teacher'){body.school=val('su-school');body.teach=document.getElementById('su-teach').value}
     busy(fs,true,'Tạo tài khoản');
     MM.api('/api/auth/register',body).then(function(res){
       if(!res.ok){
-        serverErrors({name:'su-name',email:'su-email',password:'su-pw',grade:'grade',school:'su-school',teach:'su-school'},res.data.fields);
+        serverErrors({name:'su-name',email:'su-email',password:'su-pw',school:'su-school',teach:'su-school'},res.data.fields);
         if(!res.data.fields)toast(res.data.error||'Không tạo được tài khoản','err');
         return;
       }
