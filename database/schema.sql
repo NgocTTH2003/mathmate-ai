@@ -41,9 +41,32 @@ CREATE TABLE IF NOT EXISTS sessions (
   expires_at TEXT NOT NULL,
   remember   INTEGER NOT NULL DEFAULT 0,
   user_agent TEXT NOT NULL DEFAULT '',
+  ip         TEXT NOT NULL DEFAULT '',
+  place      TEXT NOT NULL DEFAULT '',
+  device     TEXT NOT NULL DEFAULT '',
+  method     TEXT NOT NULL DEFAULT '',
+  last_seen_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+
+-- Nhật ký đăng ký / đăng nhập / đăng xuất (giữ 180 ngày)
+CREATE TABLE IF NOT EXISTS login_logs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  email       TEXT NOT NULL DEFAULT '',
+  event       TEXT NOT NULL DEFAULT 'login',
+  method      TEXT NOT NULL DEFAULT 'password',
+  ok          INTEGER NOT NULL DEFAULT 1,
+  reason      TEXT NOT NULL DEFAULT '',
+  ip          TEXT NOT NULL DEFAULT '',
+  place       TEXT NOT NULL DEFAULT '',
+  device      TEXT NOT NULL DEFAULT '',
+  user_agent  TEXT NOT NULL DEFAULT '',
+  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_login_logs_user ON login_logs(user_id, id);
+CREATE INDEX IF NOT EXISTS idx_login_logs_time ON login_logs(created_at);
 
 -- Đăng nhập sai: chặn dò mật khẩu (5 lần sai / 15 phút)
 CREATE TABLE IF NOT EXISTS login_fails (

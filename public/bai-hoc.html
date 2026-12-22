@@ -21,34 +21,46 @@
   </div>
 </header>
 <main>
+<div class="read-bar" aria-hidden="true"><i id="read-bar"></i></div>
 
-<div class="lesson-layout">
+<div class="lesson-layout v2">
   <aside class="side" aria-label="Bài học trong chương 1">
-    <h2>Chương 1</h2>
+    <h2>Chương 1 · Lượng giác</h2>
     <button type="button" class="is-soon" data-soon="Bài 1"><span class="n">1</span>Giá trị lượng giác của góc lượng giác</button>
     <button type="button" class="is-soon" data-soon="Bài 2"><span class="n">2</span>Công thức lượng giác</button>
     <button type="button" class="is-soon" data-soon="Bài 3"><span class="n">3</span>Hàm số lượng giác</button>
     <a href="bai-hoc.html" aria-current="page"><span class="n">4</span>Phương trình lượng giác cơ bản</a>
     <a href="lam-bai.html"><span class="n">✓</span>Luyện tập bài 4</a>
-    <nav class="toc" aria-label="Mục lục bài">
-      <a href="#sin">Phương trình sin x = m</a>
-      <a href="#cos">Phương trình cos x = m</a>
-      <a href="#tan">Phương trình tan x = m, cot x = m</a>
-      <a href="#vidu">Ví dụ</a>
-    </nav>
+    <a href="khoa-hoc.html" class="side-back">← Tất cả chương của Toán 11</a>
   </aside>
 
   <article class="article">
     <div class="crumbs"><a href="khoa-hoc.html">Khóa học</a> / <a href="khoa-hoc.html">Toán 11</a> / Chương 1 / Bài 4</div>
-    <h1>Phương trình lượng giác cơ bản</h1>
-    <p class="lead">Sau bài này, bạn giải được các phương trình dạng \(\sin x = m\), \(\cos x = m\), \(\tan x = m\), \(\cot x = m\) và viết đúng các họ nghiệm.</p>
+    <div class="lesson-head">
+      <h1>Phương trình lượng giác cơ bản</h1>
+      <p class="lead">Sau bài này, bạn giải được các phương trình dạng \(\sin x = m\), \(\cos x = m\), \(\tan x = m\), \(\cot x = m\) và viết đúng các họ nghiệm.</p>
+      <ul class="lesson-meta" aria-label="Bài học gồm">
+        <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Video 3 phút</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/></svg>3 phần lý thuyết</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>3 ví dụ có lời giải</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>8 câu luyện tập</li>
+      </ul>
+    </div>
+    <ol class="steps-bar" id="steps-top" aria-label="Các bước học"></ol>
 
-    <div class="video-wrap">
-      <video controls preload="metadata" playsinline poster="assets/video/toan11-chuong1-bai4-poster.jpg">
-        <source src="assets/video/toan11-chuong1-bai4.mp4" type="video/mp4">
-        Trình duyệt của bạn không phát được video này.
-      </video>
-      <p class="video-note">MathMate giảng, khoảng 3 phút. Đây là bản thử nghiệm chưa có giọng đọc.</p>
+    <section class="step-sec" id="video">
+      <div class="step-label"><span class="sn">1</span>Xem video bài giảng</div>
+      <div class="video-wrap">
+        <video id="lesson-video" controls preload="metadata" playsinline poster="assets/video/toan11-chuong1-bai4-poster.jpg">
+          <source src="assets/video/toan11-chuong1-bai4.mp4" type="video/mp4">
+          Trình duyệt của bạn không phát được video này.
+        </video>
+        <p class="video-note">MathMate giảng, khoảng 3 phút. Đây là bản thử nghiệm chưa có giọng đọc.</p>
+      </div>
+    </section>
+
+    <div class="step-sec" id="lythuyet">
+      <div class="step-label"><span class="sn">2</span>Đọc lý thuyết</div>
     </div>
 
     <section class="art-sec" id="sin">
@@ -78,10 +90,12 @@
       <p>Hai phương trình này có nghiệm với mọi \(m\). Chú ý điều kiện xác định: \(\tan x\) cần \(x \ne \frac{\pi}{2} + k\pi\), còn \(\cot x\) cần \(x \ne k\pi\).</p>
       <div class="formula">$$\begin{aligned} \tan x = \tan\alpha &\iff x = \alpha + k\pi \\ \cot x = \cot\alpha &\iff x = \alpha + k\pi \end{aligned} \qquad (k\in\mathbb{Z})$$</div>
       <div class="remember"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><p>Với \(\tan\) và \(\cot\), chu kỳ là \(\pi\) nên họ nghiệm dùng \(k\pi\), không phải \(k2\pi\).</p></div>
+      <div id="theory-end" aria-hidden="true"></div>
     </section>
 
-    <section class="art-sec" id="vidu">
-      <h2>Ví dụ</h2>
+    <section class="step-sec" id="vidu">
+      <div class="step-label"><span class="sn">3</span>Tự giải ví dụ</div>
+      <p class="step-hint">Tự giải ra giấy nháp trước, rồi mới mở lời giải để so sánh. Cách này giúp bạn nhớ lâu hơn nhiều so với chỉ đọc.</p>
       <div class="example"><div class="example-q"><b>Ví dụ 1.</b>Giải phương trình \(\sin x = \dfrac{1}{2}\).</div>
 <button class="reveal" type="button" aria-expanded="false" aria-controls="sol1">Xem lời giải <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>
 <div class="example-a" id="sol1" hidden>Ta có \(\dfrac{1}{2} = \sin\dfrac{\pi}{6}\), nên $$\sin x = \sin\frac{\pi}{6} \iff \left[\begin{aligned} x &= \frac{\pi}{6} + k2\pi \\ x &= \pi - \frac{\pi}{6} + k2\pi = \frac{5\pi}{6} + k2\pi \end{aligned}\right. \quad (k\in\mathbb{Z})$$</div></div>
@@ -93,11 +107,41 @@
 <div class="example-a" id="sol3" hidden>Ta có \(\sqrt{3} = \tan\dfrac{\pi}{3}\), nên $$x - \frac{\pi}{4} = \frac{\pi}{3} + k\pi \iff x = \frac{7\pi}{12} + k\pi \quad (k\in\mathbb{Z})$$ Nghiệm này thỏa điều kiện \(x - \frac{\pi}{4} \ne \frac{\pi}{2} + k\pi\).</div></div>
     </section>
 
-    <div class="panel lesson-end">
-      <div><h3>Bạn đã sẵn sàng?</h3><p>8 câu theo ba dạng của đề thi, chấm điểm ngay khi nộp.</p></div>
-      <a class="btn btn-primary btn-lg" href="lam-bai.html">Làm bài luyện tập</a>
-    </div>
+    <section class="step-sec" id="luyentap">
+      <div class="step-label"><span class="sn">4</span>Luyện tập</div>
+      <div class="panel lesson-end">
+        <div><h3>Bạn đã sẵn sàng?</h3><p>8 câu theo ba dạng của đề thi: trắc nghiệm, đúng sai, trả lời ngắn. Chấm điểm và có lời giải ngay khi nộp.</p></div>
+        <a class="btn btn-primary btn-lg" href="lam-bai.html">Làm bài luyện tập</a>
+      </div>
+    </section>
+
+    <nav class="lesson-pager" aria-label="Chuyển bài">
+      <button type="button" class="pg prev" data-soon="Bài 3. Hàm số lượng giác"><small>Bài trước</small><b>Bài 3. Hàm số lượng giác</b></button>
+      <a class="pg next" href="lam-bai.html"><small>Tiếp theo</small><b>Luyện tập bài 4</b></a>
+    </nav>
   </article>
+
+  <aside class="rail" aria-label="Lộ trình bài học">
+    <div class="rail-card">
+      <div class="rail-prog">
+        <div class="ring" id="rail-ring" style="--deg:0deg"><span id="rail-pct">0%</span></div>
+        <div><b>Tiến độ bài học</b><small id="rail-count">0/4 bước</small></div>
+      </div>
+      <ol class="rail-steps" id="rail-steps"></ol>
+      <nav class="rail-toc" aria-label="Trong phần lý thuyết">
+        <p>Trong phần lý thuyết</p>
+        <a href="#sin" data-spy="sin">Phương trình sin x = m</a>
+        <a href="#cos" data-spy="cos">Phương trình cos x = m</a>
+        <a href="#tan" data-spy="tan">Phương trình tan x = m, cot x = m</a>
+      </nav>
+      <a class="btn btn-primary btn-block" href="lam-bai.html">Làm bài luyện tập</a>
+    </div>
+  </aside>
+</div>
+
+<div class="m-bar" id="m-bar">
+  <div class="m-prog"><b id="m-count">0/4 bước</b><span class="bar"><i id="m-fill" style="width:0%"></i></span></div>
+  <a class="btn btn-primary btn-sm" href="lam-bai.html">Luyện tập</a>
 </div>
 
 </main>
@@ -107,7 +151,7 @@
     <div class="footer-links">
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
-      <button type="button" data-soon="Chính sách quyền riêng tư">Quyền riêng tư</button>
+      <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
       <button type="button" data-soon="Liên hệ">Liên hệ</button>
     </div>
     <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
@@ -115,14 +159,90 @@
 </footer>
 <script src="assets/js/app.js"></script>
 <script>
-document.querySelectorAll('.reveal').forEach(function(b){
-  b.addEventListener('click',function(){
-    var open=b.getAttribute('aria-expanded')==='true';
-    b.setAttribute('aria-expanded',!open);
-    b.firstChild.textContent=open?'Xem lời giải ':'Ẩn lời giải ';
-    document.getElementById(b.getAttribute('aria-controls')).hidden=open;
+(function(){
+  // ══ Tiến độ 4 bước của bài, lưu trên trình duyệt ══
+  var KEY='mm_lesson_c1b4',SET='c1b4',EX_TOTAL=3;
+  var st={video:false,theory:false,ex:[]};
+  try{var s=JSON.parse(localStorage.getItem(KEY));if(s)st={video:!!s.video,theory:!!s.theory,ex:Array.isArray(s.ex)?s.ex:[]}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  function practiced(){try{return !!(MM.getResults()||{})[SET]}catch(e){return false}}
+  var STEPS=[
+    {id:'video',t:'Xem video',href:'#video',done:function(){return st.video}},
+    {id:'theory',t:'Đọc lý thuyết',href:'#lythuyet',done:function(){return st.theory}},
+    {id:'ex',t:'Tự giải ví dụ',href:'#vidu',done:function(){return st.ex.length>=EX_TOTAL},sub:function(){return st.ex.length+'/'+EX_TOTAL+' lời giải đã xem'}},
+    {id:'practice',t:'Luyện tập',href:'lam-bai.html',done:practiced,sub:function(){var r=(MM.getResults()||{})[SET];return r?'Điểm cao nhất '+String(Math.round(r.ten*100)/100).replace('.',',')+'/10':'8 câu, chấm ngay'}}
+  ];
+  var CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  function render(){
+    var n=STEPS.filter(function(s){return s.done()}).length,cur=STEPS.findIndex(function(s){return !s.done()});
+    var items=STEPS.map(function(s,i){
+      var cls=s.done()?'done':i===cur?'now':'';
+      var sub=s.done()?(s.sub&&s.id==='practice'?s.sub():'Đã xong'):i===cur?(s.sub?s.sub():'Đang học'):(s.sub?s.sub():'');
+      return '<li class="'+cls+'"><a href="'+s.href+'"><span class="dot">'+(s.done()?CHECK:i+1)+'</span><span class="tx"><b>'+s.t+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></a></li>';
+    }).join('');
+    document.getElementById('rail-steps').innerHTML=items;
+    document.getElementById('steps-top').innerHTML=items;
+    var pct=Math.round(n/STEPS.length*100);
+    document.getElementById('rail-ring').style.setProperty('--deg',(pct*3.6)+'deg');
+    document.getElementById('rail-pct').textContent=pct+'%';
+    document.getElementById('rail-count').textContent=n+'/4 bước'+(n===4?' · Hoàn thành!':'');
+    document.getElementById('m-count').textContent='Tiến độ: '+n+'/4 bước';
+    document.getElementById('m-fill').style.width=pct+'%';
+    document.querySelectorAll('.step-sec').forEach(function(sec){
+      var map={video:'video',lythuyet:'theory',vidu:'ex',luyentap:'practice'},s=STEPS.filter(function(x){return x.id===map[sec.id]})[0];
+      if(s)sec.classList.toggle('is-done',s.done());
+    });
+  }
+  function complete(key,label){
+    if(st[key])return;st[key]=true;save();render();
+    toast('Xong bước: '+label+'. Tiếp tục nhé!','ok');
+  }
+
+  // Bước 1: xem ít nhất 80% video
+  var v=document.getElementById('lesson-video');
+  if(v){
+    v.addEventListener('timeupdate',function(){if(v.duration&&v.currentTime/v.duration>=.8)complete('video','Xem video')});
+    v.addEventListener('ended',function(){complete('video','Xem video')});
+  }
+  // Bước 2: cuộn đọc tới hết phần lý thuyết
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)complete('theory','Đọc lý thuyết')})},{rootMargin:'0px 0px -20% 0px'})
+      .observe(document.getElementById('theory-end'));
+  }
+  // Bước 3: mở lời giải ví dụ
+  document.querySelectorAll('.reveal').forEach(function(b,i){
+    var id=i+1,box=b.closest('.example');
+    if(st.ex.indexOf(id)>=0)box.classList.add('seen');
+    b.addEventListener('click',function(){
+      var open=b.getAttribute('aria-expanded')==='true';
+      b.setAttribute('aria-expanded',!open);
+      b.firstChild.textContent=open?'Xem lời giải ':'Ẩn lời giải ';
+      document.getElementById(b.getAttribute('aria-controls')).hidden=open;
+      if(!open&&st.ex.indexOf(id)<0){
+        st.ex.push(id);save();box.classList.add('seen');render();
+        if(st.ex.length>=EX_TOTAL)toast('Xong bước: Tự giải ví dụ. Giờ làm bài luyện tập thôi!','ok');
+      }
+    });
   });
-});
+
+  // ══ Mục lục sáng theo phần đang đọc ══
+  if('IntersectionObserver' in window){
+    var links=document.querySelectorAll('[data-spy]');
+    var spy=new IntersectionObserver(function(es){
+      es.forEach(function(e){if(e.isIntersecting)links.forEach(function(a){a.classList.toggle('on',a.dataset.spy===e.target.id)})});
+    },{rootMargin:'-30% 0px -60% 0px'});
+    ['sin','cos','tan'].forEach(function(id){spy.observe(document.getElementById(id))});
+  }
+
+  // ══ Thanh tiến độ đọc ══
+  var bar=document.getElementById('read-bar'),art=document.querySelector('.article');
+  function onScroll(){
+    var r=art.getBoundingClientRect(),total=r.height-innerHeight;
+    bar.style.width=Math.min(100,Math.max(0,total>0?-r.top/total*100:100))+'%';
+  }
+  addEventListener('scroll',onScroll,{passive:true});onScroll();
+  render();
+})();
 </script>
 </body>
 </html>

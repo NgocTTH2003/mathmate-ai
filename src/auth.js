@@ -4,7 +4,10 @@
  * - Phiên: mã ngẫu nhiên 32 byte trong cookie HttpOnly; DB chỉ lưu bản băm.
  * - Admin: gõ "admin" ở ô email, mật khẩu là secret ADMIN_PASSWORD trên Cloudflare.
  * - Google: OAuth 2.0, cần biến GOOGLE_CLIENT_ID và secret GOOGLE_CLIENT_SECRET.
+ * - Nhật ký: mỗi lần đăng ký/đăng nhập/đăng xuất được ghi vào login_logs (xem src/logins.js).
  */
+import { logLogin, clientInfo, handleMySessions } from './logins.js';
+
 const COOKIE = 'mm_session';
 const OAUTH_COOKIE = 'mm_oauth';
 const ADMIN_LOGIN = 'admin';
@@ -76,13 +79,14 @@ function sessionCookie(token, remember, secure) {
 }
 const clearCookie = (secure) => `${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure ? '; Secure' : ''}`;
 
-async function createSession(env, request, userId, remember) {
+async function createSession(env, request, userId, remember, method = 'password') {
   const token = hex(rand(32));
   const days = remember ? 30 : 1;
+  const c = clientInfo(request);
   await env.DB.prepare(
-    `INSERT INTO sessions (token_hash, user_id, expires_at, remember, user_agent)
-     VALUES (?, ?, datetime('now', ?), ?, ?)`
-  ).bind(await sha256(token), userId, `+${days} days`, remember ? 1 : 0, str(request.headers.get('User-Agent'), 200)).run();
+    `INSERT INTO sessions (token_hash, user_id, expires_at, remember, user_agent, ip, place, device, method, last_seen_at)
+     VALUES (?, ?, datetime('now', ?), ?, ?, ?, ?, ?, ?, datetime('now'))`
+  ).bind(await sha256(token), userId, `+${days} days`, remember ? 1 : 0, c.ua.slice(0, 200), c.ip, c.place, c.device, method).run();
   await env.DB.prepare(`UPDATE users SET last_login_at = datetime('now') WHERE id = ?`).bind(userId).run();
   return sessionCookie(token, remember, new URL(request.url).protocol === 'https:');
 }
@@ -91,10 +95,22 @@ async function createSession(env, request, userId, remember) {
 export async function currentUser(request, env) {
   const token = readCookie(request, COOKIE);
   if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
-  return env.DB.prepare(
-    `SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id
+  const hash = await sha256(token);
+  const user = await env.DB.prepare(
+    `SELECT u.*, s.last_seen_at AS _seen FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ? AND s.expires_at > datetime('now')`
-  ).bind(await sha256(token)).first();
+  ).bind(hash).first();
+  if (!user) return null;
+  // Ghi lần hoạt động gần nhất của thiết bị (tối đa 5 phút một lần), kèm IP và nơi mới nhất
+  const seen = user._seen ? Date.parse(user._seen.replace(' ', 'T') + 'Z') : 0;
+  if (Date.now() - seen > 5 * 60 * 1000) {
+    const c = clientInfo(request);
+    await env.DB.prepare(`UPDATE sessions SET last_seen_at = datetime('now'), ip = ?, place = ? WHERE token_hash = ?`)
+      .bind(c.ip, c.place, hash).run();
+  }
+  delete user._seen;
+  user._session = hash;
+  return user;
 }
 
 // ══════════ Các API ══════════
@@ -121,6 +137,7 @@ async function register(request, env, body) {
   ).bind(email, name, role, role === 'student' ? grade : '', role === 'teacher' ? school : '', role === 'teacher' ? teach : '', pw.hash, pw.salt).run();
   const user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(res.meta.last_row_id).first();
   const cookie = await createSession(env, request, user.id, true);
+  await logLogin(env, request, { userId: user.id, email, event: 'register' });
   return json({ user: publicUser(user) }, 201, { 'Set-Cookie': cookie });
 }
 
@@ -133,12 +150,17 @@ async function login(request, env, body) {
   const fails = await env.DB.prepare(
     `SELECT COUNT(*) AS n FROM login_fails WHERE email = ? AND created_at > datetime('now', '-15 minutes')`
   ).bind(email).first();
-  if (fails && fails.n >= 5) return json({ error: 'Bạn đã nhập sai quá nhiều lần. Thử lại sau 15 phút nhé.' }, 429);
+  const method = isAdminLogin ? 'admin' : 'password';
+  if (fails && fails.n >= 5) {
+    await logLogin(env, request, { email, method, ok: false, reason: 'bi_khoa_15_phut' });
+    return json({ error: 'Bạn đã nhập sai quá nhiều lần. Thử lại sau 15 phút nhé.' }, 429);
+  }
 
   // Tài khoản admin toàn quyền: tên "admin", mật khẩu là secret ADMIN_PASSWORD
   if (isAdminLogin) {
     if (!env.ADMIN_PASSWORD || !(await safeEqual(password, env.ADMIN_PASSWORD))) {
       await env.DB.prepare('INSERT INTO login_fails (email) VALUES (?)').bind(email).run();
+      await logLogin(env, request, { email, method, ok: false, reason: 'sai_mat_khau' });
       return json({ error: 'Email hoặc mật khẩu không đúng' }, 401);
     }
     await env.DB.prepare('DELETE FROM login_fails WHERE email = ?').bind(email).run();
@@ -147,7 +169,8 @@ async function login(request, env, body) {
        ON CONFLICT(email) DO UPDATE SET role = 'admin'`
     ).bind(ADMIN_LOGIN).run();
     const admin = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(ADMIN_LOGIN).first();
-    const cookie = await createSession(env, request, admin.id, body.remember !== false);
+    const cookie = await createSession(env, request, admin.id, body.remember !== false, 'admin');
+    await logLogin(env, request, { userId: admin.id, email, method });
     return json({ user: publicUser(admin) }, 200, { 'Set-Cookie': cookie });
   }
 
@@ -156,16 +179,24 @@ async function login(request, env, body) {
   const check = await hashPassword(password, user ? user.pw_salt : b64(rand(16)));
   if (!user || !sameBytes(check.hash, user.pw_hash)) {
     await env.DB.prepare('INSERT INTO login_fails (email) VALUES (?)').bind(email).run();
+    await logLogin(env, request, {
+      userId: user ? user.id : null, email, method, ok: false,
+      reason: !user ? 'khong_co_tai_khoan' : (user.pw_hash ? 'sai_mat_khau' : 'chi_dung_google'),
+    });
     return json({ error: 'Email hoặc mật khẩu không đúng' }, 401);
   }
   await env.DB.prepare('DELETE FROM login_fails WHERE email = ?').bind(email).run();
   const cookie = await createSession(env, request, user.id, body.remember !== false);
+  await logLogin(env, request, { userId: user.id, email, method });
   return json({ user: publicUser(user) }, 200, { 'Set-Cookie': cookie });
 }
 
 async function logout(request, env) {
-  const token = readCookie(request, COOKIE);
-  if (token) await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(await sha256(token)).run();
+  const user = await currentUser(request, env);
+  if (user) {
+    await env.DB.prepare('DELETE FROM sessions WHERE token_hash = ?').bind(user._session).run();
+    await logLogin(env, request, { userId: user.id, email: user.email, event: 'logout', method: '' });
+  }
   return json({ ok: true }, 200, { 'Set-Cookie': clearCookie(new URL(request.url).protocol === 'https:') });
 }
 
@@ -253,12 +284,19 @@ async function googleCallback(request, env) {
   if (!infoRes.ok) return fail('loi');
   const g = await infoRes.json();
   const email = str(g.email, 120).toLowerCase();
-  if (!g.sub || !EMAIL_RE.test(email) || g.email_verified === false) return fail('email');
+  if (!g.sub || !EMAIL_RE.test(email) || g.email_verified === false) {
+    await logLogin(env, request, { email, method: 'google', ok: false, reason: 'email_chua_xac_minh' });
+    return fail('email');
+  }
+  let event = 'login';
 
   let user = await env.DB.prepare('SELECT * FROM users WHERE google_sub = ?').bind(String(g.sub)).first();
   if (!user) {
     user = await env.DB.prepare('SELECT * FROM users WHERE email = ?').bind(email).first();
-    if (user && user.role === 'admin') return fail('loi');
+    if (user && user.role === 'admin') {
+      await logLogin(env, request, { userId: user.id, email, method: 'google', ok: false, reason: 'admin_khong_dung_google' });
+      return fail('loi');
+    }
     if (user) {
       // Email đã đăng ký từ trước: gắn thêm Google vào tài khoản đó (Google đã xác minh email).
       // Nếu email đó chưa từng được xác minh, có thể người khác đã đăng ký giả bằng email này:
@@ -276,10 +314,12 @@ async function googleCallback(request, env) {
         `INSERT INTO users (email, name, role, google_sub, email_verified, pw_hash, pw_salt) VALUES (?, ?, ?, ?, 1, '', '')`
       ).bind(email, name.length >= 2 ? name : 'Bạn mới', role === 'teacher' ? 'teacher' : 'student', String(g.sub)).run();
       user = { id: res.meta.last_row_id };
+      event = 'register';
     }
     user = await env.DB.prepare('SELECT * FROM users WHERE id = ?').bind(user.id).first();
   }
-  const session = await createSession(env, request, user.id, true);
+  const session = await createSession(env, request, user.id, true, 'google');
+  await logLogin(env, request, { userId: user.id, email: user.email, event, method: 'google' });
   const next = needsProfile(user) ? 'tai-khoan.html#ho-so' : safeNext(decodeURIComponent(nextEnc || ''));
   return redirect('/dang-nhap.html?google=ok&next=' + encodeURIComponent(next), [clear, session]);
 }
@@ -309,5 +349,10 @@ export async function handleAuth(request, env, path) {
   if (!user) return json({ error: 'Bạn cần đăng nhập' }, 401);
   if (path === '/api/auth/profile' && request.method === 'POST') return updateProfile(env, user, body);
   if (path === '/api/auth/password' && request.method === 'POST') return changePassword(request, env, user, body);
+  if (path.startsWith('/api/auth/sessions')) {
+    if (path !== '/api/auth/sessions' && request.method !== 'POST') return json({ error: 'Chỉ hỗ trợ POST' }, 405);
+    const r = await handleMySessions(env, user, user._session, path, body);
+    if (r) return r.error ? json({ error: r.error }, r.status || 400) : json(r);
+  }
   return json({ error: 'Không tìm thấy' }, 404);
 }

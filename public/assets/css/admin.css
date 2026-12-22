@@ -172,3 +172,21 @@
   .kpi2 b{font-size:1.4rem}
   .vchart{height:200px}
 }
+
+/* Nhật ký đăng nhập */
+.adm-nav .cnt.warn{background:rgba(255,107,107,.2);color:var(--coral)}
+.lg-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi2.bad .ic{background:rgba(255,107,107,.16);color:var(--coral)}
+.kpi2.bad b{color:var(--coral)}
+.lg-search{flex:1;justify-content:flex-end;flex-wrap:nowrap}
+.lg-search .search{flex:1;max-width:420px}
+.lg-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:rgba(124,92,255,.08);border:1px solid rgba(124,92,255,.25);font-size:.9rem}
+.chip.bad{color:var(--coral);border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08)}
+.tbl tr.fail td{background:rgba(255,107,107,.04)}
+.lg-more{display:flex;justify-content:center}
+.lg-more [hidden]{display:none}
+.adm-dlg{margin:auto;width:min(860px,calc(100vw - 32px));max-height:calc(100vh - 64px);padding:22px;border-radius:18px;border:1px solid var(--line-2);background:#13102e;color:var(--text)}
+.adm-dlg::backdrop{background:rgba(5,4,18,.7)}
+.adm-dlg .tbl-wrap,.adm-dlg #dev-body{overflow-x:auto}
+@media (max-width:1100px){.lg-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.lg-search{flex-wrap:wrap}}

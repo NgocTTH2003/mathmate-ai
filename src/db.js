@@ -40,7 +40,33 @@ const CREATE = [
    )`,
   `CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id)`,
+  // Nhật ký đăng nhập: ai, cách nào, thành công hay không, thiết bị, IP, nơi (giữ 180 ngày)
+  `CREATE TABLE IF NOT EXISTS login_logs (
+     id          INTEGER PRIMARY KEY AUTOINCREMENT,
+     user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+     email       TEXT NOT NULL DEFAULT '',
+     event       TEXT NOT NULL DEFAULT 'login',
+     method      TEXT NOT NULL DEFAULT 'password',
+     ok          INTEGER NOT NULL DEFAULT 1,
+     reason      TEXT NOT NULL DEFAULT '',
+     ip          TEXT NOT NULL DEFAULT '',
+     place       TEXT NOT NULL DEFAULT '',
+     device      TEXT NOT NULL DEFAULT '',
+     user_agent  TEXT NOT NULL DEFAULT '',
+     created_at  TEXT NOT NULL DEFAULT (datetime('now'))
+   )`,
+  `CREATE INDEX IF NOT EXISTS idx_login_logs_user ON login_logs(user_id, id)`,
+  `CREATE INDEX IF NOT EXISTS idx_login_logs_time ON login_logs(created_at)`,
 ];
+
+// Cột thêm cho bảng sessions: thiết bị đang đăng nhập
+const SESSION_COLS = {
+  ip: `TEXT NOT NULL DEFAULT ''`,
+  place: `TEXT NOT NULL DEFAULT ''`,
+  device: `TEXT NOT NULL DEFAULT ''`,
+  method: `TEXT NOT NULL DEFAULT ''`,
+  last_seen_at: 'TEXT',
+};
 
 let ready = null;
 
@@ -53,6 +79,11 @@ export function ensureSchema(env) {
       // access: 'standard' (đăng ký thường, khóa có phí phải mua) hoặc 'free' (admin cấp, dùng miễn phí toàn bộ)
       if (!cols.has('access')) await env.DB.prepare(`ALTER TABLE users ADD COLUMN access TEXT NOT NULL DEFAULT 'standard'`).run();
       if (!cols.has('google_sub')) await env.DB.prepare(`ALTER TABLE users ADD COLUMN google_sub TEXT`).run();
+      const sinfo = await env.DB.prepare('PRAGMA table_info(sessions)').all();
+      const scols = new Set((sinfo.results || []).map((c) => c.name));
+      for (const [name, type] of Object.entries(SESSION_COLS)) {
+        if (scols.size && !scols.has(name)) await env.DB.prepare(`ALTER TABLE sessions ADD COLUMN ${name} ${type}`).run();
+      }
       await env.DB.batch([
         ...CREATE.map((s) => env.DB.prepare(s)),
         env.DB.prepare(`CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google ON users(google_sub) WHERE google_sub IS NOT NULL`),

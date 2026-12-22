@@ -78,18 +78,18 @@
         <h2>Tài khoản liên kết</h2>
         <p>Liên kết với Google để đăng nhập nhanh bằng một cú bấm.</p>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-          <span><b>Google</b> <span class="small">Chưa liên kết</span></span>
-          <button class="btn btn-ghost btn-sm" type="button" data-soon="Liên kết Google">Liên kết</button>
+          <span><b>Google</b> <span class="small" id="g-state">Chưa liên kết</span></span>
+          <button class="btn btn-ghost btn-sm" type="button" id="g-link" data-soon="Liên kết Google">Liên kết</button>
         </div>
       </section>
 
       <section class="panel acct-sec" id="bao-mat">
         <h2>Bảo mật và thiết bị</h2>
-        <p>Xem các thiết bị đang đăng nhập và đăng xuất khỏi tất cả khi cần.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn btn-ghost btn-sm" type="button" data-soon="Danh sách thiết bị đăng nhập">Xem thiết bị</button>
-          <button class="btn btn-ghost btn-sm" type="button" data-soon="Đăng xuất khỏi mọi thiết bị">Đăng xuất khỏi mọi thiết bị</button>
-        </div>
+        <p>Các thiết bị đang đăng nhập tài khoản của bạn. Thấy thiết bị lạ thì bấm Đăng xuất, rồi đổi mật khẩu ngay.</p>
+        <div class="dev-head"><h3>Thiết bị đang đăng nhập</h3><button class="btn btn-ghost btn-sm" type="button" id="dev-all" hidden>Đăng xuất mọi thiết bị khác</button></div>
+        <ul class="dev-list" id="dev-list"><li class="dev-empty">Đang tải…</li></ul>
+        <div class="dev-head" style="margin-top:26px"><h3>Lịch sử đăng nhập</h3><span class="small">30 lần gần nhất</span></div>
+        <div class="tbl-wrap"><table class="log-tbl" id="log-tbl"><thead><tr><th>Thời gian</th><th>Hoạt động</th><th>Thiết bị</th><th>Nơi · IP</th></tr></thead><tbody><tr><td colspan="4" class="dev-empty">Đang tải…</td></tr></tbody></table></div>
       </section>
 
       <section class="panel acct-sec danger-zone">
@@ -108,7 +108,7 @@
     <div class="footer-links">
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
-      <button type="button" data-soon="Chính sách quyền riêng tư">Quyền riêng tư</button>
+      <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
       <button type="button" data-soon="Liên hệ">Liên hệ</button>
     </div>
     <p>© 2026 MathMate. Học Toán cùng AI cho học sinh Việt Nam.</p>
@@ -200,6 +200,62 @@
       toast('Đã đổi mật khẩu. Các thiết bị khác đã được đăng xuất.','ok');
     },function(){toast('Không kết nối được máy chủ, bạn thử lại nhé.','err')});
   });
+
+  // Google đã liên kết chưa
+  if(u.google){document.getElementById('g-state').textContent='Đã liên kết · '+u.email;document.getElementById('g-link').hidden=true}
+
+  // ══ Thiết bị đang đăng nhập và lịch sử đăng nhập ══
+  function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
+  function when(s){if(!s)return '–';return s.slice(11,16)+' · '+s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4)}
+  function ago(s){
+    if(!s)return '';var t=Date.parse(s.replace(' ','T')+'+07:00'),m=Math.round((Date.now()-t)/60000);
+    if(m<6)return 'Đang hoạt động';if(m<60)return m+' phút trước';if(m<1440)return Math.round(m/60)+' giờ trước';return Math.round(m/1440)+' ngày trước';
+  }
+  var DEV_IC={phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',tab:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M11 18h2"/>',pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'};
+  function devIcon(d){var k=/Điện thoại/.test(d)?'phone':/bảng/.test(d)?'tab':'pc';return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+DEV_IC[k]+'</svg>'}
+  var METHOD={password:'mật khẩu',google:'Google',admin:'tài khoản quản trị'};
+  var REASON={sai_mat_khau:'sai mật khẩu',bi_khoa_15_phut:'bị khóa 15 phút do sai nhiều lần',chi_dung_google:'tài khoản này chỉ đăng nhập bằng Google',khong_co_tai_khoan:'không có tài khoản',email_chua_xac_minh:'email Google chưa xác minh'};
+  function act(l){
+    if(l.event==='logout')return '<span class="chip">Đăng xuất</span>';
+    var m=METHOD[l.method]?' bằng '+METHOD[l.method]:'';
+    if(!+l.ok)return '<span class="chip bad">Đăng nhập thất bại</span><span class="sub">'+esc(REASON[l.reason]||l.reason||'')+'</span>';
+    return '<span class="chip ok">'+(l.event==='register'?'Tạo tài khoản':'Đăng nhập')+'</span><span class="sub">'+esc(m.trim())+'</span>';
+  }
+  function loadDevices(){
+    fetch('/api/auth/sessions',{credentials:'same-origin'}).then(function(r){return r.json().then(function(d){return {ok:r.ok,d:d}})}).then(function(r){
+      var list=document.getElementById('dev-list'),tb=document.querySelector('#log-tbl tbody');
+      if(!r.ok){list.innerHTML='<li class="dev-empty">'+esc(r.d.error||'Không tải được danh sách thiết bị.')+'</li>';tb.innerHTML='';return}
+      var ss=r.d.sessions||[];
+      document.getElementById('dev-all').hidden=ss.filter(function(x){return !x.current}).length===0;
+      list.innerHTML=ss.length?ss.map(function(x){
+        return '<li class="dev'+(x.current?' cur':'')+'"><span class="dev-ic">'+devIcon(x.device)+'</span><div class="dev-info"><b>'+esc(x.device||'Thiết bị không rõ')+'</b>'+
+          (x.current?'<span class="chip ok">Thiết bị này</span>':'')+
+          '<span class="sub">'+esc([x.place,x.ip].filter(Boolean).join(' · ')||'Chưa rõ nơi đăng nhập')+'</span>'+
+          '<span class="sub">Đăng nhập '+when(x.created_at)+(METHOD[x.method]?' bằng '+METHOD[x.method]:'')+' · '+esc(x.current?'Đang dùng':ago(x.last_seen_at))+'</span></div>'+
+          (x.current?'':'<button class="btn btn-ghost btn-sm" type="button" data-revoke="'+esc(x.id)+'">Đăng xuất</button>')+'</li>';
+      }).join(''):'<li class="dev-empty">Không có thiết bị nào.</li>';
+      var ls=r.d.logins||[];
+      tb.innerHTML=ls.length?ls.map(function(l){
+        return '<tr'+(+l.ok?'':' class="fail"')+'><td>'+when(l.created_at)+'</td><td>'+act(l)+'</td><td>'+esc(l.device||'–')+'</td><td>'+esc(l.place||'–')+'<span class="sub mono">'+esc(l.ip||'')+'</span></td></tr>';
+      }).join(''):'<tr><td colspan="4" class="dev-empty">Chưa có lịch sử. Các lần đăng nhập từ nay sẽ được ghi lại ở đây.</td></tr>';
+    }).catch(function(){document.getElementById('dev-list').innerHTML='<li class="dev-empty">Không kết nối được máy chủ.</li>'});
+  }
+  function revoke(body,msg){
+    MM.api('/api/auth/sessions/revoke',body).then(function(r){
+      if(!r.ok){toast(r.data.error||'Không đăng xuất được thiết bị','err');return}
+      toast(msg,'ok');loadDevices();
+    },function(){toast('Không kết nối được máy chủ, bạn thử lại nhé.','err')});
+  }
+  document.getElementById('dev-list').addEventListener('click',function(e){
+    var b=e.target.closest('[data-revoke]');if(!b)return;
+    if(!confirm('Đăng xuất thiết bị này? Người đang dùng thiết bị đó sẽ phải đăng nhập lại.'))return;
+    b.disabled=true;revoke({id:b.dataset.revoke},'Đã đăng xuất thiết bị.');
+  });
+  document.getElementById('dev-all').onclick=function(){
+    if(!confirm('Đăng xuất tài khoản khỏi mọi thiết bị khác, chỉ giữ thiết bị bạn đang dùng?'))return;
+    revoke({all:true},'Đã đăng xuất mọi thiết bị khác.');
+  };
+  loadDevices();
 
   // Đánh dấu mục đang xem ở menu trái
   var links=document.querySelectorAll('.acct-nav a');

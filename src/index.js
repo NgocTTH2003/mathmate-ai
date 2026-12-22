@@ -15,6 +15,7 @@
 import { handleAuth, currentUser } from './auth.js';
 import { ensureSchema } from './db.js';
 import { hasAccess, isAdminUser, listCourses, handleOrders, handleAdminManage } from './billing.js';
+import { handleAdminLogins } from './logins.js';
 
 const EVENT_TYPES = new Set(['page_view', 'signup', 'login', 'practice_submit', 'soon_click']);
 const ROLES = new Set(['guest', 'student', 'teacher']);
@@ -180,6 +181,8 @@ async function api(request, env, path) {
     if (path === '/api/admin/stats') return stats(env, body);
     const res = await handleAdminManage(env, path, body);
     if (res) return res;
+    const lg = await handleAdminLogins(env, path, body);
+    if (lg) return lg.error ? json({ error: lg.error }, lg.status || 400) : json(lg);
   }
   return json({ error: 'Không tìm thấy' }, 404);
 }
