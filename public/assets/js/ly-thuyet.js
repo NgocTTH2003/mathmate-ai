@@ -9,7 +9,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   var BOXES = {
     'dinh-nghia': 'Định nghĩa', 'dinh-ly': 'Định lý', 'tinh-chat': 'Tính chất', 'cong-thuc': 'Công thức',
-    'chu-y': 'Chú ý', 'nhan-xet': 'Nhận xét', 'meo': 'Mẹo nhớ', 'sai-lam': 'Sai lầm thường gặp', 'vi-du': 'Ví dụ'
+    'chu-y': 'Chú ý', 'nhan-xet': 'Nhận xét', 'meo': 'Mẹo nhớ', 'sai-lam': 'Sai lầm thường gặp', 'vi-du': 'Ví dụ',
+    'phuong-phap': 'Phương pháp', 'muc-tieu': 'Mục tiêu'
   };
   var META = { 'lop': 'lop', 'lớp': 'lop', 'chuong': 'chuong', 'chương': 'chuong', 'bai': 'bai', 'bài': 'bai', 'loai': 'loai', 'loại': 'loai',
     'tieu_de': 'tieu_de', 'tiêu_đề': 'tieu_de', 'mo_ta': 'mo_ta', 'mô_tả': 'mo_ta', 'thoi_luong': 'thoi_luong', 'thời_lượng': 'thoi_luong',
@@ -43,9 +44,10 @@
     meta.xuat_ban = /^(co|có|yes|true|1)$/i.test(meta.xuat_ban || '');
     meta.thoi_luong = Math.max(0, Math.min(240, parseInt(meta.thoi_luong, 10) || 0));
 
-    // Khối: heading (##, ###), hộp ::: ... :::, danh sách (- ), đoạn văn
-    var blocks = [], toc = [], box = null, para = [], list = null;
+    // Khối: heading (##, ###), hộp ::: ... :::, bảng (| ... |), danh sách (- ), đoạn văn
+    var blocks = [], toc = [], box = null, para = [], list = null, table = null;
     function endPara(target) {
+      if (table) { (target || blocks).push({ t: 'table', rows: table }); table = null; }
       if (list) { (target || blocks).push({ t: 'list', items: list }); list = null; }
       if (para.length) { (target || blocks).push({ t: 'p', text: para.join('\n') }); para = []; }
     }
@@ -75,6 +77,12 @@
         continue;
       }
       if (!t) { endPara(into()); continue; }
+      if (/^\|.*\|$/.test(t)) {
+        if (para.length || list) endPara(into());
+        if (!/^\|[\s:|-]+\|$/.test(t)) (table = table || []).push(cells(t));
+        continue;
+      }
+      if (table) endPara(into());
       var li = raw.match(/^\s*[-•]\s+(.*)$/);
       if (li) { if (para.length) endPara(into()); list = list || []; list.push(li[1]); continue; }
       if (list && /^\s{2,}\S/.test(raw)) { list[list.length - 1] += '\n' + t; continue; }
@@ -89,6 +97,17 @@
     return { meta: meta, blocks: blocks, toc: toc, errors: errors, warnings: warnings };
   }
 
+  // Tách ô bảng theo dấu |, bỏ qua dấu | nằm trong công thức $...$
+  function cells(row) {
+    var out = [], cur = '', math = false, s = row.replace(/^\|/, '').replace(/\|$/, '');
+    for (var k = 0; k < s.length; k++) {
+      var ch = s.charAt(k);
+      if (ch === '$' && s.charAt(k - 1) !== '\\') math = !math;
+      if (ch === '|' && !math) { out.push(cur.trim()); cur = ''; } else cur += ch;
+    }
+    out.push(cur.trim());
+    return out;
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   // Định dạng trong dòng: **đậm**, *nghiêng*, giữ nguyên công thức $...$
   function inline(s) {
@@ -105,6 +124,10 @@
       if (b.t === 'h2') return '<h2 id="' + b.id + '">' + inline(b.text) + '</h2>';
       if (b.t === 'h3') return '<h3 id="' + b.id + '">' + inline(b.text) + '</h3>';
       if (b.t === 'p') return '<p>' + inline(b.text) + '</p>';
+      if (b.t === 'table') return '<div class="lt-tbl-wrap"><table class="lt-tbl">' + b.rows.map(function (r, i) {
+        var tag = i === 0 ? 'th' : 'td';
+        return '<tr>' + r.map(function (c) { return '<' + tag + '>' + inline(c) + '</' + tag + '>'; }).join('') + '</tr>';
+      }).join('') + '</table></div>';
       if (b.t === 'list') return '<ul>' + b.items.map(function (x) { return '<li>' + inline(x) + '</li>'; }).join('') + '</ul>';
       if (b.t === 'box') {
         var label = BOXES[b.kind] || 'Ghi chú';

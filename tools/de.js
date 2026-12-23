@@ -28,7 +28,7 @@ function listFiles(target) {
   (function walk(d) {
     for (const f of fs.readdirSync(d).sort()) {
       const p = path.join(d, f);
-      if (fs.statSync(p).isDirectory()) { if (f !== 'hinh') walk(p); }
+      if (fs.statSync(p).isDirectory()) { if (!/^(hinh|tai-lieu|tai-lieu-tham-khao)$/i.test(f)) walk(p); }
       else if (/\.(md|txt)$/i.test(f) && !/^(HUONG-DAN|MAU-DE)\.md$/i.test(f)) out.push(p);
     }
   })(abs);
