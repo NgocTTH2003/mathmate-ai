@@ -189,3 +189,7 @@ body.gated main,body.gated .footer{filter:blur(8px);pointer-events:none;user-sel
 .soon-corner{position:absolute;top:-4px;left:calc(100% - 10px);padding:2px 6px;font-size:.66rem;line-height:1;font-weight:600;color:rgba(255,194,102,.82);background:#1d1830;border-color:rgba(255,194,102,.25)}
 .soon-corner::before{display:none}
 @media (max-width:860px){.nav.open .nav-links .has-soon{margin-right:0;align-self:flex-start}}
+
+/* Trang ít nội dung: đẩy footer xuống sát đáy màn hình */
+body:has(> main){display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body:has(> main) > main{flex:1 0 auto}
