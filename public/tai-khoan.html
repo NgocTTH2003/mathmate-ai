@@ -44,13 +44,6 @@
         <form class="acct-form" id="form-profile" novalidate>
           <div class="field"><label for="pf-in-name">Họ và tên</label><input class="input" id="pf-in-name" autocomplete="name" required><span class="error-msg" data-for="pf-in-name"></span></div>
           <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" type="email" readonly><span class="hint">Đổi email sắp ra mắt.</span></div>
-          <fieldset class="field" id="pf-student" style="border:0" hidden>
-            <legend style="font-size:.88rem;font-weight:600;margin-bottom:7px">Lớp đang học <span class="small" style="font-weight:400">(không bắt buộc)</span></legend>
-            <div class="grade-pick">
-              <label><input type="radio" name="pf-grade" value="9">9</label><label><input type="radio" name="pf-grade" value="10">10</label>
-              <label><input type="radio" name="pf-grade" value="11">11</label><label><input type="radio" name="pf-grade" value="12">12</label>
-            </div>
-          </fieldset>
           <div id="pf-teacher" hidden>
             <div class="field"><label for="pf-school">Trường đang dạy</label><input class="input" id="pf-school" autocomplete="organization"><span class="error-msg" data-for="pf-school"></span></div>
           </div>
@@ -132,9 +125,8 @@
   document.getElementById('pf-email').value=u.email;
   document.getElementById('pw-user').value=u.email;
   var isT=u.role==='teacher';
-  document.getElementById('pf-student').hidden=isT;document.getElementById('pf-teacher').hidden=!isT;
+  document.getElementById('pf-teacher').hidden=!isT;
   if(isT)document.getElementById('pf-school').value=u.school||'';
-  else{var g=document.querySelector('input[name="pf-grade"][value="'+u.grade+'"]');if(g)g.checked=true}
   // Giáo viên vừa đăng ký bằng Google: nhắc nhập trường
   if(isT&&(new URLSearchParams(location.search).get('hoan-tat')||u.needsProfile))toast('Bạn nhập tên trường đang dạy rồi bấm Lưu để hoàn tất hồ sơ nhé.');
   // Tài khoản Google chưa có mật khẩu: đặt mật khẩu lần đầu không cần mật khẩu cũ
@@ -156,7 +148,6 @@
     if(!ok)return;
     var body={name:name};
     if(isT)body.school=document.getElementById('pf-school').value.trim();
-    else{var g=document.querySelector('input[name="pf-grade"]:checked');body.grade=g?g.value:''}
     MM.api('/api/auth/profile',body).then(function(r){
       if(!r.ok){
         var f=r.data.fields||{};if(f.name)setErr('pf-in-name',f.name);if(f.school)setErr('pf-school',f.school);

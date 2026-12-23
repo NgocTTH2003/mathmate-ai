@@ -82,7 +82,7 @@
       if (u.role === 'admin') return 'Quản trị viên';
       var free = u.access === 'free' ? ' · Miễn phí toàn bộ' : '';
       if (u.role === 'teacher') return 'Giáo viên' + (u.approved ? '' : ' (chờ duyệt)') + free;
-      return 'Học sinh' + (u.grade ? ' lớp ' + u.grade : '') + free;
+      return 'Học sinh' + free;
     },
     initials: function (name) {
       var p = String(name || '?').trim().split(/\s+/);
