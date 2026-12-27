@@ -49,7 +49,7 @@ Mỗi file bắt đầu bằng mấy dòng nằm giữa hai dòng `---`:
 ---
 lop: 11
 chuong: 6
-bai: 18                 // số bài; bài tập cuối chương ghi: bt
+bai: 18                 // số bài; xem bảng bên dưới cho 15p, bt, gk1, thu1...
 ten_de: Luyện tập Bài 18. Luỹ thừa với số mũ thực
 loai: bai-tap           // bai-tap hoặc de-kiem-tra
 thoi_gian: 20           // phút; 0 = không giới hạn
@@ -61,6 +61,19 @@ xuat_ban: khong         // co = hiện cho học sinh ngay khi nạp (chỉ admi
 - `ten_de`: có dòng này thì khi nạp, máy **tự tạo một đề/bài tập** gồm toàn bộ câu trong file.
   Bỏ dòng này thì câu hỏi chỉ vào ngân hàng câu hỏi.
 - Dòng bắt đầu bằng `//` là ghi chú, máy bỏ qua.
+
+**Giá trị của `chuong` và `bai`** (quyết định đề hiện ở đâu trong trang Khóa học):
+
+| Loại | `chuong` | `bai` | Hiện ở |
+|---|---|---|---|
+| Bài tập theo dạng của một bài | số chương | số bài, ví dụ `18` | dòng của bài đó (nút **Bài tập**) |
+| Đề kiểm tra 15 phút | số chương | `15p` | cuối chương |
+| Ôn tập chương (bài tập cuối chương) | số chương | `bt` | cuối chương |
+| Đề giữa kì 1, cuối kì 1, giữa kì 2, cuối kì 2 | `0` | `gk1`, `ck1`, `gk2`, `ck2` | mục **Đề kiểm tra định kì** |
+| Đề thi thử vào 10 (`lop: 9`) hoặc tốt nghiệp THPT (`lop: 12`) | `0` | `thu1`, `thu2`... | khóa ôn thi, mục **Đề thi thử** |
+| Bài của chuyên đề ôn thi | `51` trở lên (chuyên đề 1 = 51) | số bài trong chuyên đề | khóa ôn thi |
+
+Danh sách chương, bài, chuyên đề nằm trong `public/assets/js/curriculum.js`.
 
 ## 3. Ba dạng câu (theo đề thi tốt nghiệp THPT từ 2025)
 

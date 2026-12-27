@@ -15,7 +15,8 @@ import { hasAccess, isAdminUser } from './billing.js';
 const TYPES = new Set(['mcq', 'tf', 'short']);
 const LEVELS = new Set(['nb', 'th', 'vd', 'vdc']);
 const KINDS = new Set(['exercise', 'exam']);
-const LESSON_RE = /^(9|10|11|12)\.\d{1,2}\.(\d{1,3}|bt)$/;
+// Mã bài: số bài, bt (ôn tập chương), 15p (đề 15 phút); chương 0: gk1, ck1, gk2, ck2 (đề học kì), thu1.. (đề thi thử)
+const LESSON_RE = /^(9|10|11|12)\.(\d{1,2}\.(\d{1,3}|bt|15p)|0\.(gk[12]|ck[12]|thu\d{1,2}))$/;
 const POINTS = { mcq: 0.25, tf: 1, short: 0.5 };
 const TF_POINTS = [0, 0.1, 0.25, 0.5, 1];
 
@@ -406,6 +407,10 @@ export async function handleBank(env, path, user, body) {
 
 // ══════════ Học sinh: /api/exams/* ══════════
 export async function handleExams(env, path, user, body) {
+  // Nội dung bài giảng và câu hỏi chỉ dành cho người đã đăng nhập (miễn phí), để chống tải trộm hàng loạt
+  if (!user && /^\/api\/exams\/(lesson|get|submit)$/.test(path)) {
+    return json({ error: 'Bạn đăng nhập (miễn phí) để xem nội dung này nhé.', login: true }, 401);
+  }
   // Bài giảng đã xuất bản: danh sách (không kèm nội dung) và nội dung một bài
   if (path === '/api/exams/lessons') {
     const g = /^(9|10|11|12)$/.test(String(body.grade || '')) ? String(body.grade) : null;

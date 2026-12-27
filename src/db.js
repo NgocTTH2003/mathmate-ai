@@ -10,6 +10,8 @@ export const DEFAULT_COURSES = [
   { id: 'toan-10', title: 'Toán lớp 10', grade: '10', price: 149000, sort: 10 },
   { id: 'toan-11', title: 'Toán lớp 11', grade: '11', price: 0, sort: 11 },
   { id: 'toan-12', title: 'Toán lớp 12', grade: '12', price: 199000, sort: 12 },
+  { id: 'on-thi-vao-10', title: 'Ôn thi vào lớp 10', grade: '9', price: 0, sort: 13 },
+  { id: 'on-thi-thpt', title: 'Ôn thi tốt nghiệp THPT', grade: '12', price: 0, sort: 14 },
 ];
 
 const CREATE = [

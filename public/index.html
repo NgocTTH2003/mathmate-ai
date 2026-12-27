@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MathMate | Học Toán cùng AI</title>
 <meta name="theme-color" content="#0E0B26">
+<script>try{if(localStorage.getItem('mm_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -25,11 +26,11 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="pill">Dành cho học sinh lớp 9 đến 12</span>
+      <span class="pill">Dành cho học sinh lớp 9 đến 12 · Miễn phí</span>
       <h1 class="hero-title"><span>Đừng lo Toán khó,</span> <span>đã có MathMate lo</span></h1>
       <p class="lead">Học cùng với những bài giảng ngắn gọn, trọng tâm, dễ hiểu, bài luyện tập chấm điểm ngay và lời giải chỉ rõ bạn làm chưa đúng ở bước nào. Đối với giáo viên có thêm công cụ soạn đề, giao bài và chấm bài.</p>
       <div class="hero-actions">
-        <a class="btn btn-primary btn-lg" href="#lop-hoc">Chọn lớp để bắt đầu</a>
+        <a class="btn btn-primary btn-lg" href="#khoa-hoc">Xem các khóa học</a>
         <a class="btn btn-ghost btn-lg" href="luyen-tap.html">Làm thử một bài luyện tập</a>
       </div>
       <p class="hero-note">Không cần cài đặt. Học trên máy tính hoặc điện thoại.</p>
@@ -46,21 +47,61 @@
   </div>
 </section>
 
-<section class="section feature" id="tinh-nang">
-  <div class="wrap feature-wrap">
-    <div class="section-head" style="margin:0">
-      <span class="feature-eyebrow">Tính năng nổi bật</span>
-      <div class="feature-title"><h2>Chấm bài như một người thầy</h2><span class="soon">Sắp ra mắt</span></div>
-      <p>Không chỉ báo đúng hay sai. MathMate xem từng bước biến đổi, khen chỗ bạn làm tốt và chỉ ra chỗ còn thiếu để bạn tự sửa.</p>
-      <ul class="feature-points">
-        <li>Nhận xét riêng cho từng bước</li>
-        <li>Chỉ ra lỗi hay gặp, như thiếu họ nghiệm</li>
-        <li>Gợi ý điểm, thầy cô duyệt lại</li>
-      </ul>
-      <p class="feature-note">Tính năng chấm tự luận đang được hoàn thiện.</p>
+<section class="section" id="tinh-nang">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Tính năng nổi bật</span>
+      <h2>Học đúng trọng tâm, luyện đúng dạng đề</h2>
+      <p>Hai điều MathMate làm khác: luyện sát cấu trúc đề thi mới, và sắp tới là chấm cả bài tự luận như thầy cô.</p>
     </div>
 
-    <div class="panel solve" aria-label="Ví dụ MathMate chấm một bài giải">
+    <div class="feat-block">
+      <div class="feat-text">
+        <span class="feat-no">01</span>
+        <div class="feat-title"><h3>Luyện dạng bài tập tương tự đề thi tốt nghiệp THPT</h3><span class="pill pill-mint">Đang mở</span></div>
+        <p>Ba dạng câu đúng như trong đề tốt nghiệp THPT môn Toán. Nộp bài là có điểm ngay, kèm lời giải từng câu để biết mình sai ở đâu.</p>
+      </div>
+      <div class="qtypes q3">
+        <div class="panel qtype">
+          <div class="qtype-head"><span class="q-tag">Phần I</span><span class="pill pill-mint">Chấm ngay</span></div>
+          <h4>Trắc nghiệm nhiều lựa chọn</h4>
+          <p>Chọn 1 đáp án đúng trong 4 phương án.</p>
+          <div class="demo">Chu kỳ của hàm số \(y=\sin 2x\) là
+            <div class="demo-opts"><span class="demo-opt">A. \(2\pi\)</span><span class="demo-opt pick">B. \(\pi\)</span><span class="demo-opt">C. \(\dfrac{\pi}{2}\)</span><span class="demo-opt">D. \(4\pi\)</span></div>
+          </div>
+        </div>
+        <div class="panel qtype">
+          <div class="qtype-head"><span class="q-tag">Phần II</span><span class="pill pill-mint">Chấm ngay</span></div>
+          <h4>Trắc nghiệm Đúng/Sai</h4>
+          <p>Mỗi câu có 4 ý, xét từng ý đúng hay sai.</p>
+          <div class="demo">
+            <div class="demo-tf"><span>a) \(y=\cos x\) là hàm số chẵn</span><span class="tf-tag d">Đúng</span></div>
+            <div class="demo-tf"><span>b) \(y=\cos x\) có chu kỳ \(\pi\)</span><span class="tf-tag s">Sai</span></div>
+          </div>
+        </div>
+        <div class="panel qtype">
+          <div class="qtype-head"><span class="q-tag">Phần III</span><span class="pill pill-mint">Chấm ngay</span></div>
+          <h4>Trả lời ngắn</h4>
+          <p>Tính ra kết quả và điền một con số.</p>
+          <div class="demo">Giá trị lớn nhất của \(y = 3\sin x + 1\) là
+            <div class="demo-ans"><span>4</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat-block feature-wrap">
+      <div class="feat-text">
+        <span class="feat-no">02</span>
+        <div class="feat-title"><h3>Chấm bài tự luận như một người thầy</h3><span class="soon">Sắp ra mắt</span></div>
+        <p>Không chỉ báo đúng hay sai. MathMate xem từng bước biến đổi, khen chỗ bạn làm tốt và chỉ ra chỗ còn thiếu để bạn tự sửa.</p>
+        <ul class="feature-points">
+          <li>Nhận xét riêng cho từng bước</li>
+          <li>Chỉ ra lỗi hay gặp, như thiếu họ nghiệm</li>
+          <li>Gợi ý điểm, thầy cô duyệt lại</li>
+        </ul>
+      </div>
+      <div class="panel solve" aria-label="Ví dụ MathMate chấm một bài giải">
       <div class="solve-top"><b>Bài làm của bạn</b><span class="grading"><span class="g-run"><img class="g-bot" src="assets/img/mathmate-bot.svg" alt="MathMate" width="24" height="24">đang chấm<i></i><i></i><i></i></span><span class="g-done">✓ Đã chấm xong</span></span></div>
       <div class="solve-q">Giải phương trình \(2\sin x - \sqrt{3} = 0\)</div>
       <ol class="steps">
@@ -71,107 +112,52 @@
       </ol>
       <div class="solve-score"><small>Điểm gợi ý</small><b class="grad-text">0,75 / 1</b></div>
     </div>
-  </div>
-</section>
-
-<section class="section" id="lop-hoc">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Chọn lớp của bạn</h2>
-      <p>Mỗi lớp gồm bài giảng, lý thuyết có ví dụ, bài luyện tập và đề kiểm tra theo chương trình mới. Các lớp đang được mở dần.</p>
-    </div>
-    <div class="grade-cards">
-      <button class="panel grade-card" type="button" data-soon="Toán lớp 9">
-        <div class="grade-card-top"><span class="num grad-text">9</span><span class="soon">Sắp ra mắt</span></div>
-        <h3>Toán lớp 9</h3><p>Căn thức, hàm số bậc hai, hệ thức Vi-ét, đường tròn. Ôn thi vào lớp 10.</p>
-        <span class="btn btn-ghost btn-sm">Nhận tin khi mở</span>
-      </button>
-      <button class="panel grade-card" type="button" data-soon="Toán lớp 10">
-        <div class="grade-card-top"><span class="num grad-text">10</span><span class="soon">Sắp ra mắt</span></div>
-        <h3>Toán lớp 10</h3><p>Mệnh đề, tập hợp, hàm số bậc hai, vectơ, thống kê. Nền tảng cho cấp 3.</p>
-        <span class="btn btn-ghost btn-sm">Nhận tin khi mở</span>
-      </button>
-      <a class="panel grade-card" href="khoa-hoc.html">
-        <div class="grade-card-top"><span class="num grad-text">11</span><span class="pill pill-mint">Đang mở</span></div>
-        <h3>Toán lớp 11</h3><p>Lượng giác, dãy số, giới hạn, hình không gian, đạo hàm. Đang mở học thử chương 1.</p>
-        <span class="btn btn-primary btn-sm">Vào học</span>
-      </a>
-      <button class="panel grade-card" type="button" data-soon="Toán lớp 12">
-        <div class="grade-card-top"><span class="num grad-text">12</span><span class="soon">Sắp ra mắt</span></div>
-        <h3>Toán lớp 12</h3><p>Ứng dụng đạo hàm, nguyên hàm, tích phân, xác suất. Ôn thi tốt nghiệp THPT.</p>
-        <span class="btn btn-ghost btn-sm">Nhận tin khi mở</span>
-      </button>
     </div>
   </div>
 </section>
 
-<section class="section">
+<section class="section alt" id="khoa-hoc">
   <div class="wrap">
-    <div class="section-head">
-      <h2>Luyện đúng dạng câu của đề thi</h2>
-      <p>Ba dạng câu trong đề thi tốt nghiệp THPT môn Toán được chấm ngay khi bạn nộp bài, kèm lời giải.</p>
+    <div class="sec-head">
+      <span class="eyebrow">Khóa học</span>
+      <h2>Toán 9 đến 12 và hai khóa ôn thi</h2>
+      <p>Theo sách Kết nối tri thức với cuộc sống: lý thuyết, bài tập theo dạng, đề 15 phút, ôn tập chương, đề giữa kì và cuối kì. Hiện tất cả đều <b class="free-word">miễn phí</b>.</p>
     </div>
-    <div class="qtypes">
-      <div class="panel qtype">
-        <div class="qtype-head"><h3>Trắc nghiệm nhiều lựa chọn</h3><span class="pill pill-mint">Chấm ngay</span></div>
-        <p>Chọn một trong bốn đáp án.</p>
-        <div class="demo">Chu kỳ của hàm số \(y=\sin 2x\) là
-          <div class="demo-opts"><span class="demo-opt">A. \(2\pi\)</span><span class="demo-opt pick">B. \(\pi\)</span><span class="demo-opt">C. \(\dfrac{\pi}{2}\)</span><span class="demo-opt">D. \(4\pi\)</span></div>
-        </div>
-      </div>
-      <div class="panel qtype">
-        <div class="qtype-head"><h3>Đúng hoặc sai</h3><span class="pill pill-mint">Chấm ngay</span></div>
-        <p>Mỗi câu có bốn ý, bạn xét từng ý đúng hay sai.</p>
-        <div class="demo">
-          <div class="demo-tf"><span>a) \(y=\cos x\) là hàm số chẵn</span><span class="tf-tag d">Đúng</span></div>
-          <div class="demo-tf"><span>b) \(y=\cos x\) tuần hoàn với chu kỳ \(\pi\)</span><span class="tf-tag s">Sai</span></div>
-        </div>
-      </div>
-      <div class="panel qtype">
-        <div class="qtype-head"><h3>Trả lời ngắn</h3><span class="pill pill-mint">Chấm ngay</span></div>
-        <p>Tính ra kết quả và điền một con số.</p>
-        <div class="demo">Giá trị lớn nhất của \(y = 3\sin x + 1\) là
-          <div class="demo-ans"><span>4</span></div>
-        </div>
-      </div>
-      <div class="panel qtype is-soon">
-        <div class="qtype-head"><h3>Tự luận</h3><span class="soon">Sắp ra mắt</span></div>
-        <p>Gõ lời giải từng bước với bảng ký hiệu toán. MathMate chỉ ra bước sai và gợi ý cách sửa, giáo viên duyệt điểm.</p>
-        <button class="btn btn-ghost btn-sm" style="align-self:flex-start" type="button" data-soon="Làm bài tự luận">Xem trước</button>
-      </div>
-    </div>
+    <div class="course-grid" id="home-courses"></div>
+    <div class="sec-more"><a class="btn btn-ghost" href="khoa-hoc.html">Xem tất cả khóa học</a></div>
   </div>
 </section>
 
-<section class="section">
+<section class="section" id="danh-cho-ai">
   <div class="wrap">
-    <div class="section-head">
-      <h2>MathMate có gì cho bạn</h2>
-      <p>Một nơi học Toán cho học sinh, và một bộ công cụ giảng dạy cho thầy cô.</p>
+    <div class="sec-head">
+      <span class="eyebrow">MathMate có gì cho bạn</span>
+      <h2>Một nơi học cho học sinh, một bộ công cụ cho thầy cô</h2>
     </div>
     <div class="audience">
       <div class="panel aud">
         <div class="aud-head"><span class="aud-ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></span><div><h3>Dành cho học sinh</h3><p>Học, luyện và biết mình tiến bộ đến đâu</p></div></div>
-        <ul class="feat"><li><div><b>Bài học ngắn gọn</b>Lý thuyết cô đọng, ví dụ có lời giải từng bước</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Luyện tập đúng dạng đề thi</b>Trắc nghiệm, đúng sai, trả lời ngắn, chấm điểm ngay</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Lời giải cho từng câu</b>Biết ngay mình sai ở đâu và vì sao</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Theo dõi tiến độ</b>Lưu điểm cao nhất và bài đang học</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Video bài giảng giọng AI</b>Video ngắn, có phụ đề, xem lại bao nhiêu lần cũng được</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Tự luận có AI chấm</b>Gõ lời giải, MathMate chỉ ra bước sai và cách sửa</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Trợ lý MathMate</b>Hỏi bài và nhận gợi ý từng bước bất cứ lúc nào</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Nhận bài từ thầy cô</b>Nhập mã lớp để nhận đề và hạn nộp</div><span class="soon">Sắp ra mắt</span></li></ul>
+        <ul class="feat"><li><div><b>Bài học ngắn gọn</b>Lý thuyết cô đọng, ví dụ có lời giải từng bước</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Luyện tập đúng dạng đề thi</b>Trắc nghiệm, đúng sai, trả lời ngắn, chấm điểm ngay</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Theo dõi tiến độ</b>Lưu điểm cao nhất của từng bài</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Tự luận có AI chấm</b>Gõ lời giải, MathMate chỉ ra bước sai và cách sửa</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Trợ lý MathMate</b>Hỏi bài và nhận gợi ý từng bước bất cứ lúc nào</div><span class="soon">Sắp ra mắt</span></li></ul>
         <a class="btn btn-primary" style="align-self:flex-start;margin-top:auto" href="dang-nhap.html#dang-ky">Tạo tài khoản học sinh</a>
       </div>
       <div class="panel aud">
         <div class="aud-head"><span class="aud-ico t"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9l3 3 6-5"/></svg></span><div><h3>Dành cho giáo viên</h3><p>Soạn đề, giao bài, chấm bài nhanh hơn</p></div></div>
-        <ul class="feat"><li><div><b>Xem toàn bộ bài học</b>Dùng bài giảng và bài luyện tập cho lớp của mình</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Lớp học và mã lớp</b>Tạo lớp, học sinh tham gia bằng mã</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Ngân hàng câu hỏi</b>Lưu câu theo chương, bài, dạng câu và mức độ</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Tải đề Word hoặc PDF</b>Tự tách từng câu để thầy cô kiểm tra rồi lưu</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Tạo đề theo ma trận</b>Bốc câu theo mức độ hoặc nhờ AI sinh câu tương tự</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Giao bài và chấm bài</b>AI đề xuất điểm tự luận, thầy cô duyệt trước khi công bố</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Thống kê lớp</b>Biết câu nào cả lớp sai nhiều nhất để giảng lại</div><span class="soon">Sắp ra mắt</span></li></ul>
+        <ul class="feat"><li><div><b>Xem toàn bộ bài học</b>Dùng bài giảng và bài luyện tập cho lớp của mình</div><span class="pill pill-mint">Có sẵn</span></li><li><div><b>Lớp học và mã lớp</b>Tạo lớp, học sinh tham gia bằng mã</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Ngân hàng câu hỏi</b>Lưu câu theo chương, bài, dạng câu và mức độ</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Tạo đề theo ma trận</b>Bốc câu theo mức độ hoặc nhờ AI sinh câu tương tự</div><span class="soon">Sắp ra mắt</span></li><li><div><b>Giao bài và chấm bài</b>AI đề xuất điểm tự luận, thầy cô duyệt trước khi công bố</div><span class="soon">Sắp ra mắt</span></li></ul>
         <a class="btn btn-ghost" style="align-self:flex-start;margin-top:auto" href="dang-nhap.html#dang-ky">Đăng ký tài khoản giáo viên</a>
       </div>
     </div>
   </div>
 </section>
 
-<section class="section" style="padding-top:24px">
+<section class="section" id="lien-he" style="padding-top:24px">
   <div class="wrap">
     <div class="panel cta-end">
+      <span class="eyebrow">Bắt đầu ngay</span>
       <h2>Học Toán nhẹ nhàng hơn, bắt đầu từ hôm nay</h2>
-      <p>Tạo tài khoản miễn phí để lưu tiến độ, hoặc làm thử một bài luyện tập ngay bây giờ.</p>
+      <p>Tạo tài khoản miễn phí để vào học và lưu điểm. Cần hỗ trợ hay góp ý, nhắn cho MathMate qua Zalo.</p>
       <div class="hero-actions" style="justify-content:center;margin-top:8px">
         <a class="btn btn-primary btn-lg" href="dang-nhap.html#dang-ky">Tạo tài khoản miễn phí</a>
-        <a class="btn btn-ghost btn-lg" href="luyen-tap.html">Làm thử bài luyện tập</a>
+        <a class="btn btn-ghost btn-lg zalo-btn" href="https://zalo.me/0964908050" target="_blank" rel="noopener"><span class="zalo-ic">Zalo</span>0964 908 050</a>
       </div>
     </div>
   </div>
@@ -185,12 +171,26 @@
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
       <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
+      <a href="https://zalo.me/0964908050" target="_blank" rel="noopener">Liên hệ Zalo</a>
     </div>
     <p>© 2026 MathMate. Đồng hành cùng học sinh Việt Nam học Toán.</p>
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
+<script src="assets/js/curriculum.js"></script>
+<script>
+// Thẻ khóa học lấy từ mục lục chung (assets/js/curriculum.js)
+(function(){
+  var Cu=window.MMCurriculum,el=document.getElementById('home-courses');if(!Cu||!el)return;
+  function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
+  el.innerHTML=Cu.courses.map(function(c){
+    var nL=c.chapters.reduce(function(s,x){return s+x.lessons.length},0),big=c.kind==='grade'?c.grade:(c.id==='on-thi-vao-10'?'10':'TN');
+    return '<a class="panel course-card'+(c.kind==='prep'?' prep':'')+'" href="khoa-hoc.html?khoa='+c.id+'"><div class="cc-top"><span class="cc-num">'+big+'</span><span class="pill pill-mint">Miễn phí</span></div>'+
+      '<h3>'+esc(c.name)+'</h3><p>'+esc(c.desc)+'</p><div class="cc-meta"><span>'+c.chapters.length+(c.kind==='prep'?' chuyên đề':' chương')+'</span><span>'+nL+' bài</span><span>'+c.exams.length+' đề</span></div>'+
+      '<span class="btn btn-primary btn-sm">Vào khóa học</span></a>';
+  }).join('');
+})();
+</script>
 <script>
 // Bảng lời giải: hiện từng bước → hiện điểm → giữ 4 giây → lặp lại
 (function () {

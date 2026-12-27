@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toán 11 | MathMate</title>
+<title>Khóa học | MathMate</title>
 <meta name="theme-color" content="#0E0B26">
+<script>try{if(localStorage.getItem('mm_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
-
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/pages.css">
 </head>
@@ -22,42 +22,42 @@
 </header>
 <main>
 
-<section class="course-hero">
+<!-- Danh sách khóa học (khi không chọn khóa) -->
+<section class="course-hero" id="catalog" hidden>
   <div class="wrap">
-    <div class="crumbs"><a href="khoa-hoc.html">Khóa học</a> / Toán 11</div>
+    <span class="eyebrow">Khóa học</span>
+    <h1 class="page-title">Chọn khóa học của bạn</h1>
+    <p class="lead">Theo sách Toán bộ Kết nối tri thức với cuộc sống. Mỗi bài gồm lý thuyết có ví dụ, bài tập theo dạng, đề 15 phút, ôn tập chương và đề kiểm tra giữa kì, cuối kì. Hiện tất cả khóa học đều <b class="free-word">miễn phí</b>.</p>
+    <div class="course-grid" id="course-grid" style="margin-top:36px"></div>
+  </div>
+</section>
+
+<!-- Một khóa học -->
+<section class="course-hero" id="course" hidden>
+  <div class="wrap">
+    <div class="crumbs"><a href="khoa-hoc.html">Khóa học</a> / <span id="c-crumb"></span></div>
     <div class="course-top">
       <div>
-        <h1>Toán lớp 11</h1>
-        <p class="lead">Theo chương trình giáo dục phổ thông mới. Mỗi bài gồm video ngắn, tóm tắt lý thuyết, ví dụ có lời giải và bài luyện tập chấm điểm ngay.</p>
-        <div class="course-meta">
-          <div><b>9</b><span>chương</span></div>
-          <div><b>1</b><span>bài đã mở</span></div>
-          <div><b>8</b><span>câu luyện tập</span></div>
-        </div>
+        <div class="c-badges"><span class="pill pill-mint">Miễn phí</span><span class="pill" id="c-kind"></span></div>
+        <h1 id="c-title"></h1>
+        <p class="lead" id="c-desc"></p>
+        <div class="course-meta" id="c-meta"></div>
       </div>
       <aside class="panel progress-card">
-        <div class="access-box" id="access-box" hidden></div>
-        <div class="row"><span>Tiến độ của bạn</span><b style="color:var(--text)">0%</b></div>
-        <div class="bar"><i style="width:2%"></i></div>
-        <p style="font-size:.9rem">Bạn chưa học bài nào. Bắt đầu với bài Phương trình lượng giác cơ bản.</p>
-        <a class="btn btn-primary btn-block" href="bai-hoc.html">Bắt đầu học</a>
-        <button class="btn btn-ghost btn-block" type="button" data-soon="Video bài giảng giọng đọc AI">Xem video giới thiệu khóa học</button>
+        <span class="pill pill-mint" style="align-self:flex-start">Miễn phí</span>
+        <p style="font-size:.95rem">Khóa học đang mở miễn phí cho mọi tài khoản. Đăng nhập để vào học, làm bài và lưu điểm của bạn.</p>
+        <a class="btn btn-primary btn-block" id="c-start" href="#chuong">Xem nội dung khóa học</a>
+        <a class="btn btn-ghost btn-block" href="khoa-hoc.html">Các khóa học khác</a>
       </aside>
     </div>
   </div>
 </section>
-<section>
-  <div class="wrap chapters">
-    <details class="chapter" open>
-      <summary><span class="ch-num">1</span><div><h3>Hàm số lượng giác và phương trình lượng giác</h3><p>5 bài, 1 bài đã mở</p></div><span class="pill pill-mint">Đang mở</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-      <ul class="lessons"><li class="lesson is-soon"><span class="lesson-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><h4>Bài 1. Giá trị lượng giác của góc lượng giác</h4><p>Đang biên soạn</p></div>
-<div class="lesson-actions"><span class="soon">Sắp ra mắt</span></div></li><li class="lesson is-soon"><span class="lesson-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><h4>Bài 2. Công thức lượng giác</h4><p>Đang biên soạn</p></div>
-<div class="lesson-actions"><span class="soon">Sắp ra mắt</span></div></li><li class="lesson is-soon"><span class="lesson-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><h4>Bài 3. Hàm số lượng giác</h4><p>Đang biên soạn</p></div>
-<div class="lesson-actions"><span class="soon">Sắp ra mắt</span></div></li><li class="lesson"><span class="lesson-ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></span><div><h4>Bài 4. Phương trình lượng giác cơ bản</h4><p>Lý thuyết, ví dụ có lời giải, 8 câu luyện tập</p></div>
-<div class="lesson-actions"><a class="btn btn-ghost btn-sm" href="lam-bai.html">Luyện tập</a><a class="btn btn-primary btn-sm" href="bai-hoc.html">Vào học</a></div></li><li class="lesson is-soon"><span class="lesson-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></span><div><h4>Ôn tập. Bài tập cuối chương 1</h4><p>Đang biên soạn</p></div>
-<div class="lesson-actions"><span class="soon">Sắp ra mắt</span></div></li></ul>
-    </details>
-    <details class="chapter is-soon" data-soon="Chương 2"><summary><span class="ch-num">2</span><div><h3>Dãy số. Cấp số cộng và cấp số nhân</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 3"><summary><span class="ch-num">3</span><div><h3>Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 4"><summary><span class="ch-num">4</span><div><h3>Quan hệ song song trong không gian</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 5"><summary><span class="ch-num">5</span><div><h3>Giới hạn. Hàm số liên tục</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 6"><summary><span class="ch-num">6</span><div><h3>Hàm số mũ và hàm số lôgarit</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 7"><summary><span class="ch-num">7</span><div><h3>Quan hệ vuông góc trong không gian</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 8"><summary><span class="ch-num">8</span><div><h3>Các quy tắc tính xác suất</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details><details class="chapter is-soon" data-soon="Chương 9"><summary><span class="ch-num">9</span><div><h3>Đạo hàm</h3><p>Đang biên soạn bài học và bài luyện tập</p></div><span class="soon">Sắp ra mắt</span><span></span></summary></details>
+<section id="course-body" hidden>
+  <div class="wrap">
+    <h2 class="block-title" id="chuong">Nội dung khóa học</h2>
+    <div class="chapters" id="chapters"></div>
+    <h2 class="block-title" id="de-kiem-tra"></h2>
+    <div class="panel exam-list" id="exams"></div>
   </div>
 </section>
 
@@ -69,86 +69,109 @@
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
       <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
+      <a href="https://zalo.me/0964908050" target="_blank" rel="noopener">Liên hệ Zalo</a>
     </div>
     <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/curriculum.js"></script>
-<script src="assets/js/qrcode.js"></script>
-<script src="assets/js/pay.js"></script>
 <script>
-document.querySelectorAll('details.chapter.is-soon').forEach(function(d){
-  d.addEventListener('toggle',function(){ if(d.open&&d.classList.contains('is-soon')) d.open=false; });
-});
-
-// Quyền học khóa này: miễn phí, đã mua, đang chờ duyệt, hoặc cần mua
 (function(){
-  var COURSE='toan-11',box=document.getElementById('access-box');
-  if(!MM.getUser()||location.protocol==='file:')return;
-  var params=new URLSearchParams(location.search);
-  if(params.get('mua')===COURSE)toast('Khóa học này cần mua để vào học. Bạn xem thông tin thanh toán bên phải nhé.');
-  function lockLessons(lock){
-    document.querySelectorAll('a[href="bai-hoc.html"],a[href="lam-bai.html"]').forEach(function(a){
-      if(lock){a.dataset.locked='1';a.setAttribute('aria-disabled','true');a.title='Cần mua khóa học';}
-      else{delete a.dataset.locked;a.removeAttribute('aria-disabled');a.removeAttribute('title');}
-    });
-  }
-  document.addEventListener('click',function(e){
-    var a=e.target.closest('a[data-locked]');if(!a)return;
-    e.preventDefault();MM.buyCourse(COURSE,load);
-  });
-  function load(){
-    MM.api('/api/courses',{}).then(function(r){
-      if(!r.ok)return;
-      var c=(r.data.courses||[]).filter(function(x){return x.id===COURSE})[0];if(!c)return;
-      var u=MM.getUser(),h;
-      if(c.price<=0)h='<span class="pill pill-mint">Miễn phí</span><p>Khóa học này đang mở miễn phí cho mọi tài khoản.</p>';
-      else if(c.access)h='<span class="pill pill-mint">Đã mở khóa</span><p>'+(u.access==='free'||u.access==='admin'?'Tài khoản của bạn được dùng miễn phí toàn bộ khóa học.':'Bạn đã mua khóa học này. Chúc bạn học tốt!')+'</p>';
-      else if(c.pending)h='<span class="pill pill-amber">Đang chờ xác nhận</span><p>Đơn <b>'+c.pending+'</b> ('+MM.vnd(c.price)+') đang chờ quản trị viên xác nhận thanh toán.</p><button class="btn btn-ghost btn-block" type="button" id="buy-btn">Xem lại mã QR</button>';
-      else h='<div class="price">'+MM.vnd(c.price)+'</div><p>Mua một lần, học trọn khóa. Thanh toán bằng mã QR chuyển khoản.</p><button class="btn btn-primary btn-block" type="button" id="buy-btn">Mua khóa học</button>';
-      box.innerHTML=h;box.hidden=false;
-      lockLessons(!c.access);
-      var b=document.getElementById('buy-btn');if(b)b.onclick=function(){MM.buyCourse(COURSE,load)};
-    });
-  }
-  load();
-})();
-
-// ══ Bài giảng và bài luyện tập đã xuất bản (nạp từ thư mục noi-dung-bai-hoc) ══
-(function(){
-  var Cu=window.MMCurriculum;if(!Cu)return;
+  var Cu=window.MMCurriculum;
   function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
-  var DOC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>';
-  var PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
-  Promise.all([MM.api('/api/exams/lessons',{grade:'11'}),MM.api('/api/exams/list',{grade:'11'})]).then(function(rs){
+  var ICO={
+    doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg>',
+    play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>',
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    review:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2"/><path d="M4 4v4h4"/></svg>',
+    exam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>'
+  };
+  var CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
+  var FREE='<span class="free-tag">Miễn phí</span>';
+  var id=new URLSearchParams(location.search).get('khoa');
+  var course=id&&Cu.byId[id];
+
+  // ══ Danh sách khóa học ══
+  if(!course){
+    document.getElementById('catalog').hidden=false;
+    document.getElementById('course-grid').innerHTML=Cu.courses.map(courseCard).join('');
+    return;
+  }
+  function courseCard(c){
+    var nL=c.chapters.reduce(function(s,x){return s+x.lessons.length},0);
+    var big=c.kind==='grade'?c.grade:(c.id==='on-thi-vao-10'?'10':'TN');
+    return '<a class="panel course-card'+(c.kind==='prep'?' prep':'')+'" href="khoa-hoc.html?khoa='+c.id+'">'+
+      '<div class="cc-top"><span class="cc-num">'+big+'</span><span class="pill pill-mint">Miễn phí</span></div>'+
+      '<h3>'+esc(c.name)+'</h3><p>'+esc(c.desc)+'</p>'+
+      '<div class="cc-meta"><span>'+c.chapters.length+(c.kind==='prep'?' chuyên đề':' chương')+'</span><span>'+nL+' bài</span><span>'+c.exams.length+' đề</span></div>'+
+      '<span class="btn btn-primary btn-sm">Vào khóa học</span></a>';
+  }
+  window.MMCourseCard=courseCard;
+
+  // ══ Một khóa học ══
+  document.title=course.name+' | MathMate';
+  document.getElementById('course').hidden=false;
+  document.getElementById('course-body').hidden=false;
+  document.getElementById('c-crumb').textContent=course.name;
+  document.getElementById('c-title').textContent=course.name;
+  document.getElementById('c-desc').textContent=course.desc+(course.kind==='grade'?' Theo sách Kết nối tri thức với cuộc sống.':'');
+  document.getElementById('c-kind').textContent=course.kind==='prep'?'Khóa ôn thi':'Kết nối tri thức';
+  document.getElementById('de-kiem-tra').textContent=course.examsTitle||'Đề kiểm tra định kì';
+  var nLessons=course.chapters.reduce(function(s,x){return s+x.lessons.length},0);
+  function meta(open){
+    document.getElementById('c-meta').innerHTML='<div><b>'+course.chapters.length+'</b><span>'+(course.kind==='prep'?'chuyên đề':'chương')+'</span></div><div><b>'+nLessons+'</b><span>bài học</span></div><div><b>'+course.exams.length+'</b><span>đề kiểm tra</span></div><div><b>'+open+'</b><span>mục đã có nội dung</span></div>';
+  }
+  meta(0);
+  render({},{});
+
+  // Bài giảng và đề đã xuất bản của lớp này
+  Promise.all([MM.api('/api/exams/lessons',{grade:course.grade}),MM.api('/api/exams/list',{grade:course.grade})]).then(function(rs){
     if(!rs[0].ok||!rs[1].ok)return;
-    var les={},exs={},chs={};
-    rs[0].data.lessons.forEach(function(l){les[l.lesson]=l;chs[l.chapter]=1});
-    rs[1].data.exams.forEach(function(e){(exs[e.lesson]=exs[e.lesson]||[]).push(e);chs[e.chapter]=1});
-    document.querySelectorAll('.chapters details.chapter').forEach(function(d){
-      var n=(d.querySelector('.ch-num')||{}).textContent;if(!chs[n]||n==='1')return;
-      var list=Cu.lessonsOf('11',n),open=0;
-      var html='<ul class="lessons">'+list.map(function(x){
-        var L=les[x.id],E=exs[x.id]||[],acts='';
-        if(L||E.length)open++;
-        if(E.length)acts+='<a class="btn btn-ghost btn-sm" href="lam-de.html?id='+E[0].id+'">Luyện tập</a>';
-        if(L)acts+='<a class="btn btn-primary btn-sm" href="bai-giang.html?bai='+x.id+'">Vào học</a>';
-        var sub=L?(L.summary||'Lý thuyết và ví dụ có lời giải')+(E.length?' · '+E[0].count+' câu luyện tập':''):E.length?E[0].count+' câu luyện tập'+(E[0].minutes?', '+E[0].minutes+' phút':''):'Đang biên soạn';
-        return '<li class="lesson'+(L||E.length?'':' is-soon')+'"><span class="lesson-ico">'+(L?PLAY:DOC)+'</span><div><h4>'+esc(x.label)+'</h4><p>'+esc(sub)+'</p></div>'+
-          '<div class="lesson-actions">'+(acts||'<span class="soon">Sắp ra mắt</span>')+'</div></li>';
-      }).join('')+'</ul>';
-      d.classList.remove('is-soon');d.removeAttribute('data-soon');
-      var sum=d.querySelector('summary'),soon=sum.querySelector('.soon');
-      if(soon)soon.outerHTML='<span class="pill pill-mint">Đang mở</span>';
-      var blank=sum.lastElementChild;if(blank&&blank.tagName==='SPAN'&&!blank.className)blank.remove();
-      if(!sum.querySelector('.chev'))sum.insertAdjacentHTML('beforeend','<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>');
-      var old=d.querySelector('ul.lessons');if(old)old.remove();
-      d.insertAdjacentHTML('beforeend',html);
-      var p=sum.querySelector('p');if(p)p.textContent=list.length+' bài, '+open+' bài đã mở';
-    });
+    var les={},exs={};
+    rs[0].data.lessons.forEach(function(l){les[l.lesson]=l});
+    rs[1].data.exams.forEach(function(e){(exs[e.lesson]=exs[e.lesson]||[]).push(e)});
+    render(les,exs);
   });
+
+  function row(ico,title,sub,acts){
+    return '<li class="lesson'+(acts?'':' is-soon')+'"><span class="lesson-ico">'+ico+'</span><div><h4>'+esc(title)+FREE+'</h4><p>'+esc(sub)+'</p></div>'+
+      '<div class="lesson-actions">'+(acts||'<span class="soon">Sắp ra mắt</span>')+'</div></li>';
+  }
+  function examBtn(E,label){return E&&E.length?'<a class="btn btn-ghost btn-sm" href="lam-de.html?id='+E[0].id+'">'+label+'</a>':''}
+  function examSub(E,none){return E&&E.length?E[0].count+' câu'+(E[0].minutes?', '+E[0].minutes+' phút':'')+(E[0].best?' · điểm cao nhất '+String(E[0].best.ten).replace('.',','):''):none}
+
+  function render(les,exs){
+    var open=0,g=course.grade,prep=course.kind==='prep';
+    var html=course.chapters.map(function(c,ci){
+      var items='',has=0;
+      c.lessons.forEach(function(l){
+        var code=g+'.'+c.n+'.'+l[0],L=les[code],E=exs[code],acts='';
+        // Bài 4 Toán 11 có trang riêng từ trước
+        var legacy=code==='11.1.4'&&!L;
+        if(L||legacy)acts+='<a class="btn btn-primary btn-sm" href="'+(legacy?'bai-hoc.html':'bai-giang.html?bai='+code)+'">Lý thuyết</a>';
+        if(E&&E.length)acts+=examBtn(E,'Bài tập');else if(legacy)acts+='<a class="btn btn-ghost btn-sm" href="lam-bai.html">Bài tập</a>';
+        if(acts)has++;
+        var sub=L?(L.summary||'Lý thuyết, ví dụ có lời giải'+(E?', bài tập theo dạng':'')):legacy?'Lý thuyết, ví dụ có lời giải, 8 câu luyện tập':E?'Bài tập theo dạng · '+examSub(E,''):'Lý thuyết và bài tập theo dạng đang biên soạn';
+        items+=row(L||legacy?ICO.play:ICO.doc,(prep?'':'Bài '+l[0]+'. ')+l[1],sub,acts);
+      });
+      var q=exs[g+'.'+c.n+'.15p'],bt=exs[g+'.'+c.n+'.bt'];
+      if(q)has++;
+      items+=row(ICO.clock,prep?'Đề luyện chuyên đề':'Đề kiểm tra 15 phút',examSub(q,'Đang biên soạn'),examBtn(q,'Làm đề'));
+      if(!prep){if(bt)has++;items+=row(ICO.review,'Ôn tập chương. Bài tập cuối chương '+Cu.roman[c.n],examSub(bt,'Đang biên soạn'),examBtn(bt,'Ôn tập'));}
+      open+=has;
+      var total=c.lessons.length+(prep?1:2);
+      return '<details class="chapter"'+(ci===0?' open':'')+'><summary><span class="ch-num">'+(prep?c.n-50:c.n)+'</span><div><h3>'+esc(Cu.chapterName(c)+'. '+c.title)+'</h3><p>'+c.lessons.length+' bài'+(has?' · '+has+'/'+total+' mục đã có nội dung':'')+'</p></div>'+
+        (has?'<span class="pill pill-mint">Đang mở</span>':'<span class="free-tag lg">Miễn phí</span>')+CHEV+'</summary><ul class="lessons">'+items+'</ul></details>';
+    }).join('');
+    document.getElementById('chapters').innerHTML=html;
+    var ex='<ul class="lessons">'+course.exams.map(function(e){
+      var E=exs[g+'.0.'+e[0]];if(E)open++;
+      return row(ICO.exam,e[1],examSub(E,'Đang biên soạn'),examBtn(E,'Làm đề'));
+    }).join('')+'</ul>';
+    document.getElementById('exams').innerHTML=ex;
+    meta(open);
+  }
 })();
 </script>
 </body>

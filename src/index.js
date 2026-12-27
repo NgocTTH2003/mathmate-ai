@@ -5,6 +5,7 @@
  * - /api/orders/*         : mua khóa học bằng mã QR chuyển khoản, xem src/billing.js
  * - /api/track            : ghi một sự kiện (ai cũng gọi được, dữ liệu ẩn danh)
  * - /api/admin/*          : thống kê và quản lý (chỉ admin)
+ * - Chống crawl, dò mật khẩu: xem src/guard.js
  * - Mọi đường dẫn khác    : file tĩnh trong thư mục public/; trang bài học của khóa có phí
  *                           chỉ mở cho người đã có quyền (kiểm tra ngay trên máy chủ)
  *
@@ -17,6 +18,7 @@ import { ensureSchema } from './db.js';
 import { hasAccess, isAdminUser, listCourses, handleOrders, handleAdminManage } from './billing.js';
 import { handleAdminLogins } from './logins.js';
 import { handleBank, handleExams } from './exams.js';
+import { isAiBot, apiBlockReason, allow, clientIp } from './guard.js';
 
 const EVENT_TYPES = new Set(['page_view', 'signup', 'login', 'practice_submit', 'soon_click']);
 const ROLES = new Set(['guest', 'student', 'teacher']);
@@ -160,6 +162,10 @@ async function readBody(request, limit = 4000) {
 }
 
 async function api(request, env, path) {
+  // Chống dò mật khẩu: mỗi IP tối đa 10 lần đăng nhập / đăng ký mỗi phút (thêm khóa 15 phút theo email trong auth.js)
+  if (/^\/api\/auth\/(login|register|password)$/.test(path) && !(await allow(env, 'RL_AUTH', clientIp(request)))) {
+    return json({ error: 'Bạn thao tác quá nhanh. Đợi một phút rồi thử lại nhé.' }, 429);
+  }
   if (path.startsWith('/api/auth/')) return handleAuth(request, env, path);
   if (request.method !== 'POST') return json({ error: 'Chỉ hỗ trợ POST' }, 405);
   // Chống giả mạo yêu cầu từ trang khác (CSRF)
@@ -173,7 +179,13 @@ async function api(request, env, path) {
 
   if (path === '/api/courses') return listCourses(env, user);
   if (path.startsWith('/api/orders/')) return handleOrders(request, env, path, user, body);
-  if (path.startsWith('/api/exams/')) { const r = await handleExams(env, path, user, body); if (r) return r; }
+  if (path.startsWith('/api/exams/')) {
+    // Nội dung bài giảng, đề: giới hạn theo tài khoản để không ai tải hàng loạt
+    if (/^\/api\/exams\/(lesson|get|submit)$/.test(path) && user && !isAdminUser(user) && !(await allow(env, 'RL_CONTENT', 'u' + user.id))) {
+      return json({ error: 'Bạn mở bài quá nhanh. Đợi một phút rồi thử lại nhé.' }, 429);
+    }
+    const r = await handleExams(env, path, user, body); if (r) return r;
+  }
   if (path.startsWith('/api/bank/')) { const r = await handleBank(env, path, user, body); if (r) return r; }
 
   if (path.startsWith('/api/admin/')) {
@@ -195,8 +207,16 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Bot thu thập dữ liệu cho AI và công cụ sao chép trang: chặn ở mọi đường dẫn (trừ robots.txt)
+    if (path !== '/robots.txt' && isAiBot(request)) return new Response('Forbidden', { status: 403 });
+
     if (path.startsWith('/api/')) {
       if (!env.DB) return json({ error: 'Chưa gắn database D1 (binding DB)' }, 500);
+      // API chỉ dành cho trình duyệt trên chính trang MathMate, và giới hạn số yêu cầu mỗi phút theo IP
+      if (apiBlockReason(request, path)) return json({ error: 'Yêu cầu không hợp lệ' }, 403);
+      if (path !== '/api/track' && !(await allow(env, 'RL_API', clientIp(request)))) {
+        return json({ error: 'Quá nhiều yêu cầu. Bạn đợi một phút rồi thử lại nhé.' }, 429);
+      }
       try {
         await ensureSchema(env);
         return await api(request, env, path);

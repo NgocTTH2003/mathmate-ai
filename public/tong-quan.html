@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Góc học tập | MathMate</title>
 <meta name="theme-color" content="#0E0B26">
+<script>try{if(localStorage.getItem('mm_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
 
@@ -70,20 +71,21 @@
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
       <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
+      <a href="https://zalo.me/0964908050" target="_blank" rel="noopener">Liên hệ Zalo</a>
     </div>
     <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
   </div>
 </footer>
 <script src="assets/js/app.js"></script>
 <script src="assets/js/pay.js"></script>
+<script src="assets/js/curriculum.js"></script>
 <script>
 // ══ Khóa học của bạn: không cần chọn lớp từ đầu, học sinh tự mua từng khóa sau khi đăng nhập ══
 (function(){
   var user=MM.getUser();if(!user||user.role==='teacher')return;
-  // Khóa đã có nội dung để học. Khi soạn xong khóa mới thì thêm mã khóa vào đây.
-  var READY={'toan-11':1};
-  var LINK={'toan-11':'khoa-hoc.html'};
+  // Mọi khóa trong mục lục chung đều vào học được (nội dung bài nào chưa soạn thì hiện "Sắp ra mắt" trong khóa)
+  var Cu=window.MMCurriculum,READY={},LINK={};
+  (Cu?Cu.courses:[]).forEach(function(c){READY[c.id]=1;LINK[c.id]='khoa-hoc.html?khoa='+c.id});
   function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
   var sec=document.getElementById('my-courses'),grid=document.getElementById('mc-grid');
   function load(){

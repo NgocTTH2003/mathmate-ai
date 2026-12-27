@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bài giảng | MathMate</title>
 <meta name="theme-color" content="#0E0B26">
+<script>try{if(localStorage.getItem('mm_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -65,7 +66,7 @@
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
       <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
+      <a href="https://zalo.me/0964908050" target="_blank" rel="noopener">Liên hệ Zalo</a>
     </div>
     <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
   </div>
@@ -85,6 +86,10 @@
   if(!/^\d{1,2}\.\d{1,2}\.\d{1,3}$/.test(code)){fail('Không tìm thấy bài giảng','<a class="btn btn-ghost" href="khoa-hoc.html">Về trang Khóa học</a>');return}
 
   MM.api('/api/exams/lesson',{lesson:code}).then(function(r){
+    if(r.status===401){
+      fail('Đăng nhập để vào học','<p>Bài giảng miễn phí, bạn chỉ cần đăng nhập (hoặc tạo tài khoản miễn phí) là học được ngay.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary" href="dang-nhap.html?next='+encodeURIComponent('bai-giang.html?bai='+code)+'">Đăng nhập</a><a class="btn btn-ghost" href="dang-nhap.html#dang-ky">Tạo tài khoản miễn phí</a></div>');
+      return;
+    }
     if(!r.ok){
       fail(r.status===402?'Bài giảng thuộc khóa học có phí':'Bài giảng chưa có',
         '<p>'+esc(r.data.error||'')+'</p>'+(r.data.buy?'<a class="btn btn-primary" style="margin-top:14px" href="khoa-hoc.html?mua='+esc(r.data.buy)+'">Xem khóa học</a>':'<a class="btn btn-ghost" style="margin-top:14px" href="khoa-hoc.html">Về trang Khóa học</a>'));
@@ -97,7 +102,8 @@
     var L=d.lesson,p=MMLyThuyet.parseLyThuyet('---\nlop: '+L.grade+'\nchuong: '+L.chapter+'\nbai: '+L.lesson.split('.')[2]+'\ntieu_de: x\n---\n'+L.body);
     var num=L.lesson.split('.')[2],chLabel=Cu?Cu.chapterLabel(L.grade,L.chapter):'Chương '+L.chapter;
     document.title='Bài '+num+'. '+L.title+' | MathMate';
-    document.getElementById('crumbs').innerHTML='<a href="khoa-hoc.html">Khóa học</a> / Toán '+esc(L.grade)+' / '+esc(chLabel.split('.')[0])+' / Bài '+esc(num);
+    var CO0=Cu&&Cu.courseOf?Cu.courseOf(L.grade,L.chapter):null;
+    document.getElementById('crumbs').innerHTML='<a href="khoa-hoc.html">Khóa học</a> / <a href="khoa-hoc.html'+(CO0?'?khoa='+CO0.id:'')+'">'+esc(CO0?CO0.name:'Toán '+L.grade)+'</a> / '+esc(chLabel.split('.')[0])+' / Bài '+esc(num);
     document.getElementById('preview').hidden=!L.preview;
     document.getElementById('title').textContent='Bài '+num+'. '+L.title;
     document.getElementById('lead').textContent=L.summary||'';
@@ -120,7 +126,8 @@
       else side+='<button type="button" class="is-soon" data-soon="Bài '+n+'"><span class="n">'+n+'</span>'+esc(label)+'</button>';
     });
     if(ex)side+='<a href="lam-de.html?id='+ex.id+'"><span class="n">✓</span>Luyện tập bài '+esc(num)+'</a>';
-    side+='<a href="khoa-hoc.html" class="side-back">← Tất cả chương của Toán '+esc(L.grade)+'</a>';
+    var CO=Cu&&Cu.courseOf?Cu.courseOf(L.grade,L.chapter):null;
+    side+='<a href="khoa-hoc.html'+(CO?'?khoa='+CO.id:'')+'" class="side-back">← Tất cả chương của '+esc(CO?CO.name:'Toán '+L.grade)+'</a>';
     document.getElementById('side').innerHTML=side;
 
     // Mục lục bên phải

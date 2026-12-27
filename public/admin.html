@@ -114,6 +114,7 @@
       <form class="adm-bar" id="user-search" role="search">
         <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input class="input" id="user-q" type="search" placeholder="Tìm theo tên hoặc email" aria-label="Tìm người dùng"></label>
         <button class="btn btn-ghost btn-sm" type="submit">Tìm</button>
+        <label class="adm-check"><input type="checkbox" id="user-sort-dev"> Xếp theo số thiết bị</label>
       </form>
       <section class="card tbl-wrap" id="users"></section>
     </section>
@@ -369,11 +370,16 @@
   });
 
   // ══ Người dùng ══
+  // Số thiết bị: đang đăng nhập / đã dùng trong 30 ngày. Từ 3 thiết bị trở lên: cảnh báo có thể dùng chung tài khoản
+  function devCell(u){
+    var n=u.devices||0,m=u.devices30||0,warn=n>=3||m>=4;
+    return '<span class="chip'+(warn?' warn':n?' ok':'')+'">'+n+' đang đăng nhập</span><span class="sub">'+m+' thiết bị trong 30 ngày'+(warn?' · nên kiểm tra':'')+'</span>';
+  }
   function loadUsers(){
-    api('/api/admin/users',{q:document.getElementById('user-q').value}).then(function(d){
+    api('/api/admin/users',{q:document.getElementById('user-q').value,sort:document.getElementById('user-sort-dev').checked?'devices':''}).then(function(d){
       var list=d.users||[],el=document.getElementById('users');
       if(!list.length){el.innerHTML=empty('Không tìm thấy tài khoản nào.');return}
-      el.innerHTML='<table class="tbl"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Loại tài khoản</th><th class="num">Khóa đã mua</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody>'+
+      el.innerHTML='<table class="tbl"><thead><tr><th>Người dùng</th><th>Vai trò</th><th>Loại tài khoản</th><th class="num">Khóa đã mua</th><th>Thiết bị</th><th>Đăng nhập gần nhất</th><th></th></tr></thead><tbody>'+
         list.map(function(u){
           var role=(ROLE[u.role]||esc(u.role))+(u.role==='student'&&u.grade?' lớp '+esc(u.grade):'')+(u.role==='teacher'&&u.school?'<span class="sub">'+esc(u.school)+'</span>':'');
           if(u.role==='teacher')role+='<label class="adm-check"><input type="checkbox" data-approve-t="'+u.id+'"'+(u.approved?' checked':'')+'> Đã duyệt giáo viên</label>';
@@ -387,6 +393,7 @@
     }).catch(onErr);
   }
   document.getElementById('user-search').addEventListener('submit',function(e){e.preventDefault();loadUsers()});
+  document.getElementById('user-sort-dev').addEventListener('change',loadUsers);
   document.getElementById('users').addEventListener('change',function(e){
     var s=e.target.closest('[data-access]'),t=e.target.closest('[data-approve-t]');
     if(s)api('/api/admin/users/update',{id:+s.dataset.access,access:s.value}).then(function(){toast(s.value==='free'?'Đã chuyển sang miễn phí toàn bộ.':'Đã chuyển về tài khoản thường.','ok')}).catch(function(err){onErr(err);loadUsers()});

@@ -13,10 +13,15 @@ import { json } from './auth.js';
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ACCESS = new Set(['standard', 'free']);
 
+// Giai đoạn mở miễn phí: mọi khóa học đều học được, không tạo đơn thanh toán.
+// Khi muốn bắt đầu thu phí: đổi thành false, rồi đặt giá từng khóa trong trang quản trị.
+export const FREE_FOR_ALL = true;
+
 // ══════════ Quyền truy cập ══════════
 export const isAdminUser = (u) => !!u && u.role === 'admin';
 
 export async function hasAccess(env, user, courseId) {
+  if (FREE_FOR_ALL) return true;
   const course = await env.DB.prepare('SELECT price FROM courses WHERE id = ?').bind(courseId).first();
   if (!course || course.price <= 0) return true;
   if (!user) return false;
@@ -83,8 +88,8 @@ export async function listCourses(env, user) {
   const all = isAdminUser(user) || (user && user.access === 'free');
   return json({
     courses: results.map((c) => ({
-      id: c.id, title: c.title, grade: c.grade, price: c.price,
-      access: c.price <= 0 || !!all || enrolled.has(c.id),
+      id: c.id, title: c.title, grade: c.grade, price: FREE_FOR_ALL ? 0 : c.price,
+      access: FREE_FOR_ALL || c.price <= 0 || !!all || enrolled.has(c.id),
       pending: pending[c.id] || null,
     })),
   });
@@ -98,6 +103,7 @@ export async function handleOrders(request, env, path, user, body) {
     const courseId = String(body.course || '').slice(0, 40);
     const course = await env.DB.prepare('SELECT id, title, price FROM courses WHERE id = ?').bind(courseId).first();
     if (!course) return json({ error: 'Không tìm thấy khóa học' }, 404);
+    if (FREE_FOR_ALL) return json({ error: 'Hiện tất cả khóa học đều miễn phí, bạn vào học luôn nhé.' }, 400);
     if (await hasAccess(env, user, courseId)) return json({ error: 'Bạn đã có quyền học khóa này rồi' }, 400);
     if (!bank) return json({ error: 'Chủ trang chưa cài đặt tài khoản nhận tiền. Bạn quay lại sau nhé.' }, 503);
     // Dùng lại đơn đang chờ của chính khóa này, để không sinh nhiều mã
@@ -146,9 +152,11 @@ export async function handleAdminManage(env, path, body) {
       `SELECT u.id, u.email, u.name, u.role, u.grade, u.school, u.access, u.approved,
               (u.google_sub IS NOT NULL) AS google, datetime(u.created_at, '+7 hours') AS created_at,
               datetime(u.last_login_at, '+7 hours') AS last_login_at,
-              (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courses
+              (SELECT COUNT(*) FROM enrollments e WHERE e.user_id = u.id) AS courses,
+              (SELECT COUNT(*) FROM sessions s WHERE s.user_id = u.id AND s.expires_at > datetime('now')) AS devices,
+              (SELECT COUNT(DISTINCT l.device) FROM login_logs l WHERE l.user_id = u.id AND l.ok = 1 AND l.created_at >= datetime('now', '-30 days')) AS devices30
        FROM users u WHERE lower(u.email) LIKE ? OR lower(u.name) LIKE ?
-       ORDER BY u.id DESC LIMIT 100`
+       ORDER BY ${body.sort === 'devices' ? 'devices DESC, devices30 DESC,' : ''} u.id DESC LIMIT 100`
     ).bind(q, q).all();
     return json({ users: results });
   }

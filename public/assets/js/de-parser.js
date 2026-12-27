@@ -52,7 +52,10 @@
     // Kiểm tra phần đầu
     if (!/^(9|10|11|12)$/.test(meta.lop || '')) errors.push({ line: 1, msg: 'Phần đầu: "lop" phải là 9, 10, 11 hoặc 12' });
     if (!/^\d{1,2}$/.test(meta.chuong || '')) errors.push({ line: 1, msg: 'Phần đầu: "chuong" phải là số chương, ví dụ 6' });
-    if (!/^(\d{1,3}|bt)$/i.test(meta.bai || '')) errors.push({ line: 1, msg: 'Phần đầu: "bai" phải là số bài (ví dụ 18) hoặc bt (bài tập cuối chương)' });
+    var bai = String(meta.bai || '').toLowerCase();
+    if (String(meta.chuong) === '0') {
+      if (!/^(gk[12]|ck[12]|thu\d{1,2})$/.test(bai)) errors.push({ line: 1, msg: 'Phần đầu: với "chuong: 0", "bai" phải là gk1, ck1, gk2, ck2 (đề học kì) hoặc thu1, thu2... (đề thi thử)' });
+    } else if (!/^(\d{1,3}|bt|15p)$/.test(bai)) errors.push({ line: 1, msg: 'Phần đầu: "bai" phải là số bài (ví dụ 18), bt (ôn tập chương) hoặc 15p (đề 15 phút)' });
     var lesson = (meta.lop || '') + '.' + (meta.chuong || '') + '.' + String(meta.bai || '').toLowerCase();
     meta.lesson = lesson;
     meta.loai = /kiểm|kiem|đề|de-kiem/i.test(meta.loai || '') ? 'exam' : 'exercise';

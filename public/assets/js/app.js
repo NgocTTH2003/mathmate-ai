@@ -47,6 +47,33 @@
     });
   }
 
+  // Nút chọn giao diện sáng / tối (lưu trên trình duyệt)
+  var navWrap = document.querySelector('.nav .wrap'), navCta = document.querySelector('.nav-cta');
+  if (navWrap && navCta && !/\/admin(\.html)?$/.test(location.pathname)) {
+    var root = document.documentElement, tb = document.createElement('button');
+    tb.type = 'button'; tb.className = 'theme-btn';
+    tb.innerHTML = '<svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>' +
+      '<svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    var label = function () {
+      var light = root.getAttribute('data-theme') === 'light';
+      tb.setAttribute('aria-label', light ? 'Chuyển sang giao diện tối' : 'Chuyển sang giao diện sáng');
+      tb.title = light ? 'Giao diện tối' : 'Giao diện sáng';
+      var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', light ? '#F6F5FD' : '#0E0B26');
+    };
+    tb.addEventListener('click', function () {
+      var light = root.getAttribute('data-theme') !== 'light';
+      if (light) root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+      try { localStorage.setItem('mm_theme', light ? 'light' : 'dark'); } catch (e) {}
+      label();
+    });
+    label();
+    // Máy tính: nằm đầu nhóm nút tài khoản; điện thoại: nằm cạnh nút mở menu
+    var mq = window.matchMedia('(max-width:860px)');
+    var place = window.MMPlaceTheme = function () { if (mq.matches) navWrap.insertBefore(tb, navCta); else navCta.insertBefore(tb, navCta.firstChild); };
+    place();
+    if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
+  }
+
   // ══ Phiên đăng nhập (BẢN XEM TRƯỚC: lưu trên trình duyệt, chưa có máy chủ) ══
   var MM = window.MM = {
     getUser: function () { try { return JSON.parse(localStorage.getItem('mm_user')); } catch (e) { return null; } },
@@ -153,6 +180,7 @@
     document.addEventListener('click', function (e) { if (!accMenu.hidden && !e.target.closest('.acc')) setMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !accMenu.hidden) { setMenu(false); accBtn.focus(); } });
   }
+  if (window.MMPlaceTheme) window.MMPlaceTheme(); // nút sáng/tối bị thay khi vẽ menu tài khoản: gắn lại
   // Giáo viên: mục "Giáo viên" trên menu dẫn tới Góc giáo viên
   if (user && user.role === 'teacher') {
     var tBtn = document.querySelector('.nav-links [data-soon="Không gian giáo viên"]');
@@ -165,7 +193,7 @@
 
 
   // ══ Khách chỉ xem được Trang chủ; trang khác phải đăng nhập ══
-  var PUBLIC_PAGES = { '': 1, 'index': 1, 'dang-nhap': 1, 'admin': 1 };
+  var PUBLIC_PAGES = { '': 1, 'index': 1, 'dang-nhap': 1, 'admin': 1, 'khoa-hoc': 1, 'chinh-sach-bao-mat': 1 }; // mục lục khóa học xem tự do; nội dung bài do máy chủ chặn khi chưa đăng nhập
   function pageKey(path) { return String(path || '').replace(/^.*\//, '').replace(/\.html$/, ''); }
   function needsLogin(path) { return !PUBLIC_PAGES[pageKey(path)]; }
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

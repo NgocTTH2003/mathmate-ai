@@ -12,6 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { parseDe } = require('../public/assets/js/de-parser.js');
+// Máy chủ chặn công cụ tự động không rõ tên (src/guard.js), nên công cụ nạp tự giới thiệu mình
+const UA = 'MathMateTool/1.0 (cong cu nap noi dung cua quan tri vien)';
 const { parseLyThuyet } = require('../public/assets/js/ly-thuyet.js');
 const isTheory = (text) => { const m = text.replace(/\r/g, '').match(/^\s*---\n([\s\S]*?)\n---/); return !!m && /^\s*loai\s*:\s*ly-thuyet\s*(\/\/.*)?$/im.test(m[1]); };
 
@@ -91,7 +93,7 @@ async function upload(list, base) {
   const email = process.env.MM_EMAIL || await ask('Email (admin gõ: admin): ');
   const password = process.env.MM_PASSWORD || await ask('Mật khẩu: ', true);
   const login = await fetch(base + '/api/auth/login', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password, remember: false }),
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA }, body: JSON.stringify({ email, password, remember: false }),
   });
   const ld = await login.json().catch(() => ({}));
   if (!login.ok) { console.error(`${C.r}Đăng nhập thất bại: ${ld.error || login.status}${C.x}`); process.exit(1); }
@@ -103,7 +105,7 @@ async function upload(list, base) {
       if (it.theory) {
         const m = it.theory.meta;
         const body = m && it.text.slice(it.text.indexOf('---', it.text.indexOf('---') + 3) + 3).replace(/^\s*\n/, '');
-        const r = await fetch(base + '/api/bank/lesson/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
+        const r = await fetch(base + '/api/bank/lesson/import', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA, Cookie: cookie },
           body: JSON.stringify({ src: it.rel.replace(/^(de-thi|noi-dung-bai-hoc)\//, ''), lesson: m.lesson, title: m.tieu_de, summary: m.mo_ta || '', minutes: m.thoi_luong, publish: m.xuat_ban, body }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { fail++; console.log(`${C.r}✗ ${it.rel}: ${d.error || 'Lỗi ' + r.status}${C.x}`); continue; }
@@ -117,7 +119,7 @@ async function upload(list, base) {
         exam: m.ten_de ? { title: m.ten_de, kind: m.loai, minutes: m.thoi_gian, publish: m.xuat_ban } : null,
         questions: it.parsed.questions.map((q) => ({ so: q.so, type: q.type, level: q.level, content: q.content, solution: q.solution, data: q.data })),
       };
-      const r = await fetch(base + '/api/bank/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: JSON.stringify(body) });
+      const r = await fetch(base + '/api/bank/import', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA, Cookie: cookie }, body: JSON.stringify(body) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
         fail++;
@@ -130,7 +132,7 @@ async function upload(list, base) {
         (d.exam ? `${C.d}  → đề #${d.exam.id} (${d.exam.status === 'published' ? 'đã xuất bản' : d.exam.status === 'review' ? 'chờ admin duyệt' : 'bản nháp'})${C.x}` : ''));
     }
   } finally {
-    await fetch(base + '/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: '{}' }).catch(() => {});
+    await fetch(base + '/api/auth/logout', { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': UA, Cookie: cookie }, body: '{}' }).catch(() => {});
   }
   console.log(fail ? `\n${C.r}${fail} file nạp lỗi.${C.x}` : `\n${C.g}Nạp xong.${C.x} Xem và xuất bản đề trong trang quản trị.`);
   if (fail) process.exitCode = 1;

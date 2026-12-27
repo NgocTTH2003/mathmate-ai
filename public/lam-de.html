@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Làm bài | MathMate</title>
 <meta name="theme-color" content="#0E0B26">
+<script>try{if(localStorage.getItem('mm_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="assets/img/mathmate-bot.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lexend:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -67,7 +68,7 @@
       <a href="khoa-hoc.html">Khóa học</a>
       <button type="button" data-soon="Trang giới thiệu">Giới thiệu</button>
       <a href="chinh-sach-bao-mat.html">Quyền riêng tư</a>
-      <button type="button" data-soon="Liên hệ">Liên hệ</button>
+      <a href="https://zalo.me/0964908050" target="_blank" rel="noopener">Liên hệ Zalo</a>
     </div>
     <p>© 2026 MathMate. Học Toán miễn phí cho học sinh Việt Nam.</p>
   </div>
@@ -96,6 +97,11 @@
   if(!id){document.getElementById('title').textContent='Không tìm thấy đề';show('<p>Đường dẫn đề không đúng. <a class="link" href="luyen-tap.html">Về trang Luyện tập</a></p>');return}
 
   MM.api('/api/exams/get',{id:id}).then(function(r){
+    if(r.status===401){
+      document.getElementById('title').textContent='Đăng nhập để làm bài';
+      show('<p>Bài luyện tập miễn phí, bạn chỉ cần đăng nhập (hoặc tạo tài khoản miễn phí) để làm bài và lưu điểm.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn-primary" href="dang-nhap.html?next='+encodeURIComponent('lam-de.html?id='+id)+'">Đăng nhập</a><a class="btn btn-ghost" href="dang-nhap.html#dang-ky">Tạo tài khoản miễn phí</a></div>');
+      return;
+    }
     if(!r.ok){
       document.getElementById('title').textContent=r.status===402?'Đề thuộc khóa học có phí':'Không mở được đề';
       show('<p>'+esc(r.data.error||'Bạn thử lại sau nhé.')+'</p>'+(r.data.buy?'<a class="btn btn-primary" style="margin-top:14px" href="khoa-hoc.html?mua='+esc(r.data.buy)+'">Xem khóa học</a>':'<a class="btn btn-ghost" style="margin-top:14px" href="luyen-tap.html">Về trang Luyện tập</a>'));
