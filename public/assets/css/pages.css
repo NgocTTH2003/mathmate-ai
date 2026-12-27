@@ -760,8 +760,9 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-head);font-size:1.05rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--violet-2)}
 .eyebrow::before{content:"";width:28px;height:3px;border-radius:3px;background:var(--grad)}
 .sec-head{max-width:760px;margin:0 auto 52px;text-align:center;display:flex;flex-direction:column;align-items:center}
-.sec-head h2{margin-top:14px;font-size:clamp(1.8rem,3.4vw,2.6rem)}
-.sec-head p{margin-top:14px;font-size:1.05rem;max-width:40em}
+.sec-head h2{font-size:clamp(2.2rem,4.2vw,3.2rem);font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.sec-head h2::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin:18px auto 0;background:var(--grad)}
+.sec-head p{margin-top:16px;font-size:1.08rem;max-width:44em;text-wrap:balance}
 .sec-more{display:flex;justify-content:center;margin-top:32px}
 .section.alt{background:linear-gradient(180deg,transparent,rgba(124,92,255,.06) 20%,rgba(124,92,255,.06) 80%,transparent)}
 .free-word{color:var(--mint);font-weight:700}
