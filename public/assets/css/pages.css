@@ -862,11 +862,100 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
 .qtypes.q3 .demo-tf:first-child{padding-top:0}.qtypes.q3 .demo-tf:last-child{padding-bottom:0}
 .qtypes.q3 .demo-opts,.qtypes.q3 .demo-ans{margin-top:8px}
 /* Số thứ tự, tên tính năng, trạng thái trên một dòng */
-.feat-block.feature-wrap{grid-template-columns:1fr 1fr}
+@media (min-width:1001px){.feat-block.feature-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .feature-wrap .feat-title h3{font-size:clamp(1.3rem,2vw,1.55rem)}
 @media (min-width:1001px){.feat-title{flex-wrap:nowrap}.feat-title h3{white-space:nowrap}}
 @media (max-width:620px){
   .feat-title{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center}
   .feat-title .pill,.feat-title .soon{grid-column:2;justify-self:start}
   .feat-no{grid-row:span 2;align-self:start}
+}
+/* ── Tính năng 03: hỏi bài cùng MathMate ── */
+.feat-block.rev .chat-demo{order:-1}
+.chat-demo{display:flex;flex-direction:column;padding:18px;gap:14px}
+.cd-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cd-who{display:flex;align-items:center;gap:10px;font-family:var(--f-head);font-weight:600}
+.cd-status{display:flex;align-items:center;gap:7px;font-size:.82rem;color:var(--text-3)}
+.cd-status i{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.cd-body{display:flex;flex-direction:column;justify-content:flex-end;gap:10px;min-height:430px}
+.cd-msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:.93rem;line-height:1.55;transition:opacity .35s,transform .35s}
+.cd-msg.me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+.cd-msg.bot{align-self:flex-start;background:rgba(var(--bg-rgb),.6);border:1px solid var(--line);color:var(--text);border-bottom-left-radius:5px}
+.cd-link{display:block;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line-2);font-size:.84rem;font-weight:600;color:var(--violet-2)}
+.cd-typing{align-self:flex-start;display:none;gap:5px;padding:12px 14px;border-radius:16px;background:rgba(var(--bg-rgb),.6);border:1px solid var(--line)}
+.cd-typing i{width:7px;height:7px;border-radius:50%;background:var(--text-3);animation:cdDot 1s infinite}
+.cd-typing i:nth-child(2){animation-delay:.15s}.cd-typing i:nth-child(3){animation-delay:.3s}
+@keyframes cdDot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.chat-demo.anim .cd-msg{display:none}
+.chat-demo.anim .cd-msg.show{display:block;animation:cdIn .35s ease}
+.chat-demo .cd-typing.show{display:flex}
+@keyframes cdIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cd-input{display:flex;justify-content:space-between;align-items:center;height:46px;padding:0 6px 0 16px;border-radius:999px;border:1px solid var(--line-2);color:var(--text-3);font-size:.92rem}
+.cd-send{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#fff}
+.cd-send svg{width:16px;height:16px}
+@media (max-width:1000px){.feat-block.rev .chat-demo{order:0}.cd-body{min-height:400px}}
+.cd-msg .katex{white-space:nowrap}
+@media (max-width:1000px){.feat-block.feature-wrap{grid-template-columns:minmax(0,1fr)}}
+/* ── Tính năng 04: Đấu Trường MathMate (cảnh minh họa chạy như video, vòng lặp 10 giây) ── */
+.game-name{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.arena{position:relative;aspect-ratio:16/11;overflow:hidden;padding:0;background:linear-gradient(180deg,#120B33 0%,#2A1656 55%,#3A1D5E 100%);border-color:rgba(240,98,184,.35);--t:10s}
+.ar-sky{position:absolute;inset:0}
+.ar-moon{position:absolute;top:12%;left:9%;width:46px;height:46px;border-radius:50%;background:#FFE9B8;box-shadow:0 0 40px rgba(255,233,184,.55),inset -12px -6px 0 #F5D58E}
+.ar-sym{position:absolute;font-family:var(--f-head);font-weight:700;color:rgba(255,255,255,.12);animation:arFloat 6s ease-in-out infinite}
+.ar-sym.a{top:22%;left:30%;font-size:1.8rem}.ar-sym.b{top:14%;left:56%;font-size:1.4rem;animation-delay:1s}.ar-sym.c{top:30%;right:8%;font-size:1.6rem;animation-delay:2s}.ar-sym.d{top:40%;left:18%;font-size:1.2rem;animation-delay:3s}
+@keyframes arFloat{50%{transform:translateY(-10px)}}
+.ar-hills{position:absolute;left:0;right:0;bottom:24%;height:30%;background:radial-gradient(60% 100% at 20% 100%,#25124A 60%,transparent 61%),radial-gradient(55% 90% at 80% 100%,#2D1658 60%,transparent 61%)}
+.ar-ground{position:absolute;left:0;right:0;bottom:0;height:26%;background:linear-gradient(180deg,#1C0F3E,#120A2B);border-top:2px solid rgba(240,98,184,.35);
+  background-image:linear-gradient(rgba(159,135,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(159,135,255,.12) 1px,transparent 1px);background-size:28px 28px}
+.ar-hud{position:absolute;top:14px;right:16px;width:46%;z-index:3}
+.ar-boss-name{display:flex;justify-content:space-between;align-items:baseline;font-size:.8rem;color:#E9E5FF;margin-bottom:5px}
+.ar-boss-name b{font-family:var(--f-head)}.ar-boss-name span{color:#FF9CD6;font-size:.72rem}
+.ar-hp{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.18)}
+.ar-hp i{display:block;height:100%;background:linear-gradient(90deg,#F062B8,#FF5C7A);animation:arHp var(--t) linear infinite}
+@keyframes arHp{0%,17%{width:100%}19%,60%{width:93%}63%,100%{width:59%}}
+.ar-tag{position:absolute;top:14px;left:16px;z-index:3;display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;font-size:.72rem;font-weight:600;color:#fff;background:rgba(8,6,24,.55);border:1px solid rgba(255,255,255,.18)}
+.ar-tag i{width:7px;height:7px;border-radius:50%;background:#FF5C7A;animation:arBlink 1.2s infinite}
+@keyframes arBlink{50%{opacity:.25}}
+.ar-army{position:absolute;left:5%;bottom:13%;width:42%;height:42%;z-index:2}
+.ar-soldier{position:absolute;bottom:0;width:15%;animation:arSoldier var(--t) ease-in-out infinite}
+.ar-soldier.s1{left:0}.ar-soldier.s2{left:14%;bottom:8%;animation-delay:.15s}.ar-soldier.s3{left:28%;animation-delay:.3s}
+@keyframes arSoldier{0%,6%{transform:none}13%,16%{transform:translateX(420%) translateY(-4px)}18%{transform:translateX(440%) rotate(8deg)}25%,100%{transform:none}}
+.ar-hero{position:absolute;right:4%;bottom:0;width:36%;filter:drop-shadow(0 0 10px rgba(124,92,255,.6));animation:arHero var(--t) ease-in-out infinite}
+@keyframes arHero{0%,55%{transform:none}59%,64%{transform:translateX(150%) translateY(-10px)}66%{transform:translateX(150%)}72%,100%{transform:none}}
+.ar-boss{position:absolute;right:5%;bottom:9%;width:38%;z-index:1;animation:arBoss var(--t) ease-in-out infinite}
+.ar-boss svg{width:100%;filter:drop-shadow(0 0 18px rgba(240,98,184,.45))}
+@keyframes arBoss{0%,17%{transform:none}18.5%{transform:translateX(6px)}20%,61%{transform:none}62.5%{transform:translateX(14px) rotate(2deg)}65%,80%{transform:none}84%{transform:translateX(-30%) translateY(-14%)}87%{transform:translateX(-30%) translateY(4%)}92%,100%{transform:none}}
+.ar-inf{animation:arCore 2s ease-in-out infinite}
+@keyframes arCore{50%{stroke:#fff;filter:drop-shadow(0 0 6px #FF6BC8)}}
+.ar-orb{animation:arCore 1.6s ease-in-out infinite}
+.ar-warn{position:absolute;left:6%;bottom:8%;width:40%;height:16%;border-radius:50%;border:2px dashed #FF5C7A;background:rgba(255,92,122,.18);opacity:0;z-index:1;animation:arWarn var(--t) linear infinite}
+@keyframes arWarn{0%,78%{opacity:0;transform:scale(.6)}81%,86%{opacity:1;transform:none}88%,100%{opacity:0}}
+.ar-army{animation:arShake var(--t) linear infinite}
+@keyframes arShake{0%,86%{transform:none}87%{transform:translateX(-5px)}88%{transform:translateX(5px)}89%{transform:translateX(-3px)}90%,100%{transform:none}}
+.ar-slash{position:absolute;right:16%;bottom:28%;width:30%;height:34%;z-index:3;opacity:0;background:linear-gradient(135deg,transparent 44%,#fff 48%,#9FE7FF 50%,transparent 56%);filter:drop-shadow(0 0 12px #9FE7FF);animation:arSlash var(--t) linear infinite}
+@keyframes arSlash{0%,60%{opacity:0;transform:scale(.6)}62%{opacity:1;transform:scale(1.05)}66%,100%{opacity:0;transform:scale(1.2)}}
+.ar-dmg{position:absolute;right:16%;z-index:4;font-family:var(--f-head);font-weight:700;color:#fff;opacity:0;text-shadow:0 2px 0 #000,0 0 14px rgba(240,98,184,.9);white-space:nowrap}
+.ar-dmg.small{bottom:58%;font-size:.95rem;animation:arDmgS var(--t) ease-out infinite}
+.ar-dmg.big{bottom:60%;font-size:1.35rem;color:#FFE27A;animation:arDmgB var(--t) ease-out infinite}
+@keyframes arDmgS{0%,17%{opacity:0;transform:none}19%{opacity:1}26%,100%{opacity:0;transform:translateY(-26px)}}
+@keyframes arDmgB{0%,61%{opacity:0;transform:scale(.6)}63%{opacity:1;transform:scale(1.1)}72%{opacity:1;transform:translateY(-18px)}76%,100%{opacity:0;transform:translateY(-30px)}}
+.ar-q{position:absolute;left:50%;top:50%;width:min(78%,340px);z-index:5;padding:14px 16px;border-radius:16px;background:rgba(14,10,40,.94);border:1px solid rgba(240,98,184,.55);box-shadow:0 20px 50px rgba(0,0,0,.5);color:#EDEBFF;font-size:.88rem;opacity:0;transform:translate(-50%,-44%) scale(.92);animation:arQ var(--t) ease-out infinite}
+@keyframes arQ{0%,28%{opacity:0;transform:translate(-50%,-44%) scale(.92)}31%,53%{opacity:1;transform:translate(-50%,-50%) scale(1)}56%,100%{opacity:0;transform:translate(-50%,-56%) scale(.96)}}
+.ar-q-head{display:flex;justify-content:space-between;font-family:var(--f-head);font-weight:600;font-size:.82rem;color:#FF9CD6;margin-bottom:6px}
+.ar-q-head b{color:#FFE27A}
+.ar-q p{color:#EDEBFF;margin-bottom:8px}
+.ar-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ar-opts>span{padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.16);font-size:.84rem}
+.ar-opts .ok{animation:arOk var(--t) linear infinite}
+@keyframes arOk{0%,43%{border-color:rgba(255,255,255,.16);background:none}45%,100%{border-color:#34D3A3;background:rgba(52,211,163,.18)}}
+/* Máy bật giảm chuyển động: vẫn chạy cảnh minh họa (người dùng muốn xem như video), chỉ bỏ rung màn hình */
+@media (prefers-reduced-motion:reduce){.ar-army{animation:none}}
+@media (max-width:620px){.ar-q{font-size:.8rem;padding:10px 12px}.ar-dmg.big{font-size:1.05rem}}
+@media (max-width:620px){
+  .arena{aspect-ratio:4/3.6}
+  .ar-hud{width:56%;top:12px;right:12px}.ar-boss-name span{display:none}
+  .ar-tag{top:10px;left:10px}
+  .ar-q{width:86%;padding:9px 11px;font-size:.74rem}.ar-q-head{font-size:.72rem;margin-bottom:4px}.ar-q p{margin-bottom:6px}
+  .ar-opts{gap:4px}.ar-opts>span{padding:3px 8px;font-size:.74rem}
+  .ar-moon{width:32px;height:32px;top:18%}
 }
