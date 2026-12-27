@@ -113,7 +113,7 @@ const CREATE = [
    )`,
   `CREATE INDEX IF NOT EXISTS idx_attempts_user ON attempts(user_id, exam_id)`,
   `CREATE INDEX IF NOT EXISTS idx_attempts_exam ON attempts(exam_id)`,
-  // Bài giảng lý thuyết (nạp từ file ly-thuyet-*.md trong thư mục de-thi)
+  // Bài giảng lý thuyết (nạp từ file ly-thuyet-*.md trong thư mục noi-dung-bai-hoc)
   `CREATE TABLE IF NOT EXISTS lessons (
      lesson      TEXT PRIMARY KEY,
      owner_id    INTEGER REFERENCES users(id) ON DELETE SET NULL,

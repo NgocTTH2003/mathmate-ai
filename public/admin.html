@@ -141,7 +141,7 @@
     <!-- ĐỀ VÀ BÀI TẬP -->
     <section class="adm-tab" id="tab-exams" hidden>
       <div class="adm-guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg>
-        <div>Soạn đề trong thư mục <b>de-thi</b> trên máy, rồi nạp bằng lệnh <code>node tools/de.js nap de-thi/...</code> (xem <b>de-thi/HUONG-DAN.md</b>). Đề mới nạp ở trạng thái <b>Bản nháp</b>: bấm <b>Xem thử</b> để làm thử, thấy ổn thì bấm <b>Xuất bản</b> để học sinh thấy trong trang Luyện tập.</div></div>
+        <div>Soạn đề trong thư mục <b>de-thi</b> (đề thi) hoặc <b>noi-dung-bai-hoc</b> (lý thuyết, bài tập) trên máy, rồi nạp bằng lệnh <code>node tools/de.js nap Soạn đề trong thư mục <b>de-thi</b> trên máy, rồi nạp bằng lệnh <code>node tools/de.js nap de-thi/...</code>lt;thư mụcSoạn đề trong thư mục <b>de-thi</b> trên máy, rồi nạp bằng lệnh <code>node tools/de.js nap de-thi/...</code>gt;</code> (xem <b>de-thi/HUONG-DAN.md</b>). Đề mới nạp ở trạng thái <b>Bản nháp</b>: bấm <b>Xem thử</b> để làm thử, thấy ổn thì bấm <b>Xuất bản</b> để học sinh thấy trong trang Luyện tập.</div></div>
       <div class="adm-bar">
         <div class="seg" role="group" aria-label="Lọc trạng thái">
           <button type="button" data-estatus="" aria-pressed="true">Tất cả</button>
@@ -185,7 +185,7 @@
   var SET={c1b4:'Bài 4. Phương trình lượng giác cơ bản'};
   var TYPE={page_view:'Xem trang',signup:'Đăng ký',login:'Đăng nhập',practice_submit:'Nộp bài',soon_click:'Bấm “Sắp ra mắt”'};
   var ROLE={guest:'Khách',student:'Học sinh',teacher:'Giáo viên',admin:'Quản trị viên'};
-  var TITLES={stats:['Tổng quan','Tình hình học tập và kinh doanh của MathMate'],orders:['Thanh toán','Duyệt đơn mua khóa học sau khi tiền đã về tài khoản'],users:['Người dùng','Cấp quyền miễn phí toàn bộ, duyệt tài khoản giáo viên'],exams:['Đề & bài tập','Xem thử, xuất bản hoặc gỡ đề và bài giảng đã nạp từ thư mục de-thi'],logins:['Nhật ký đăng nhập','Ai đăng nhập, lúc nào, trên thiết bị nào, từ đâu'],courses:['Khóa học','Đặt giá cho từng khóa học']};
+  var TITLES={stats:['Tổng quan','Tình hình học tập và kinh doanh của MathMate'],orders:['Thanh toán','Duyệt đơn mua khóa học sau khi tiền đã về tài khoản'],users:['Người dùng','Cấp quyền miễn phí toàn bộ, duyệt tài khoản giáo viên'],exams:['Đề & bài tập','Xem thử, xuất bản hoặc gỡ đề và bài giảng đã nạp từ máy'],logins:['Nhật ký đăng nhập','Ai đăng nhập, lúc nào, trên thiết bị nào, từ đâu'],courses:['Khóa học','Đặt giá cho từng khóa học']};
   var ICON={
     check:'<path d="M20 6 9 17l-5-5"/>',
     alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
@@ -474,7 +474,7 @@
       var all=d.exams||[],el=document.getElementById('exams');
       var rv=all.filter(function(e){return e.status==='review'}).length,b=document.getElementById('cnt-review');b.hidden=!rv;b.textContent=rv;
       var list=all.filter(function(e){return !estatus||e.status===estatus});
-      if(!list.length){el.innerHTML=empty(all.length?'Không có đề nào ở trạng thái này.':'Chưa có đề nào. Soạn trong thư mục de-thi rồi nạp bằng lệnh node tools/de.js nap.');return}
+      if(!list.length){el.innerHTML=empty(all.length?'Không có đề nào ở trạng thái này.':'Chưa có đề nào. Soạn trong thư mục de-thi hoặc noi-dung-bai-hoc rồi nạp bằng lệnh node tools/de.js nap.');return}
       var C=window.MMCurriculum;
       el.innerHTML='<table class="tbl"><thead><tr><th>Đề</th><th>Bài / chương</th><th class="num">Số câu</th><th class="num">Lượt làm</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+
         list.map(function(e){
@@ -491,7 +491,7 @@
   function loadLessonsAdm(){
     api('/api/bank/lessons',{}).then(function(d){
       var list=(d.lessons||[]).filter(function(l){return !estatus||l.status===estatus}),el=document.getElementById('lessons-adm'),C=window.MMCurriculum;
-      if(!list.length){el.innerHTML=empty((d.lessons||[]).length?'Không có bài giảng nào ở trạng thái này.':'Chưa có bài giảng nào. Soạn file ly-thuyet-*.md trong thư mục de-thi rồi nạp.');return}
+      if(!list.length){el.innerHTML=empty((d.lessons||[]).length?'Không có bài giảng nào ở trạng thái này.':'Chưa có bài giảng nào. Soạn file ly-thuyet-*.md trong thư mục noi-dung-bai-hoc rồi nạp.');return}
       el.innerHTML='<table class="tbl"><thead><tr><th>Bài giảng</th><th>Chương</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>'+list.map(function(l){
         var st=ESTATUS[l.status]||[l.status,''];
         return '<tr><td><b>Bài '+esc(l.lesson.split('.')[2])+'. '+esc(l.title)+'</b><span class="sub">'+esc(l.owner_name||'')+' · sửa '+vt(l.updated_vn)+' · '+n(l.size)+' ký tự</span></td>'+

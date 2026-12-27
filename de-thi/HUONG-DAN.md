@@ -4,26 +4,39 @@ Mỗi bài học là **một file chữ** (`.md`), mở bằng Notepad, VS Code 
 Soạn xong, chạy lệnh kiểm tra để máy báo lỗi theo số dòng, rồi chạy lệnh nạp để đưa câu hỏi lên web.
 
 > **Bảo mật đáp án:** kho GitHub của MathMate đang công khai, nên các thư mục `toan-9`, `toan-10`,
-> `toan-11`, `toan-12` (có đáp án) **không được đưa lên GitHub** (đã cài trong `.gitignore`).
-> Hãy tự sao lưu thư mục `de-thi` (Google Drive, USB...) để không mất bài.
+> `toan-11`, `toan-12` trong `de-thi` và `noi-dung-bai-hoc` (có đáp án) **không được đưa lên GitHub**
+> (đã cài trong `.gitignore`). Hãy tự sao lưu hai thư mục này (Google Drive, USB...) để không mất bài.
 
 ---
 
 ## 1. Cấu trúc thư mục
 
+Có hai thư mục, cách soạn và lệnh nạp giống hệt nhau:
+
+- `de-thi/`: đề thi, đề kiểm tra không gắn với một bài học cụ thể (đề thi thử, đề cuối kì...).
+- `noi-dung-bai-hoc/`: nội dung từng chương của khóa học: lý thuyết, bài tập luyện tập, tài liệu.
+
 ```
 de-thi/
   HUONG-DAN.md                  ← file này
   MAU-DE.md                     ← file mẫu, chép ra để soạn bài mới
+  toan-9/
+    de-thi-thu-cuoi-hki1/       ← mỗi đề (hoặc nhóm đề) một thư mục
+
+noi-dung-bai-hoc/
   toan-11/
     chuong-06-ham-so-mu-va-logarit/
-      ly-thuyet-bai-18-luy-thua-voi-so-mu-thuc.md   ← lý thuyết bài 18
-      bai-18-luy-thua-voi-so-mu-thuc.md             ← bài tập bài 18
-      bai-19-logarit.md
-      bai-20-ham-so-mu-va-ham-so-logarit.md
-      bai-21-phuong-trinh-bat-phuong-trinh-mu-va-logarit.md
-      bai-tap-cuoi-chuong-6.md
+      ly-thuyet/
+        ly-thuyet-bai-18-luy-thua-voi-so-mu-thuc.md   ← lý thuyết bài 18
+      bai-tap/
+        bai-18-luy-thua-voi-so-mu-thuc.md             ← bài tập bài 18
+        bai-19-logarit.md
+        bai-20-ham-so-mu-va-ham-so-logarit.md
+        bai-21-phuong-trinh-bat-phuong-trinh-mu-va-logarit.md
+        bai-tap-cuoi-chuong-6.md
       hinh/                     ← ảnh hình vẽ của chương (đồ thị, hình học...)
+      tai-lieu/                 ← file Word, ghi chú riêng (máy bỏ qua khi nạp)
+      tai-lieu-tham-khao/       ← PDF tham khảo (máy bỏ qua khi nạp)
 ```
 
 Tên file đặt tùy ý, máy chỉ đọc **phần đầu file** để biết câu hỏi thuộc bài nào.
@@ -156,7 +169,7 @@ $27^{\frac{2}{3}}=\left(\sqrt[3]{27}\right)^2=9$.
 :::
 ```
 
-Xem file mẫu đầy đủ: `toan-11/chuong-06-ham-so-mu-va-logarit/ly-thuyet-bai-18-luy-thua-voi-so-mu-thuc.md`.
+Xem file mẫu đầy đủ: `noi-dung-bai-hoc/toan-11/chuong-06-ham-so-mu-va-logarit/ly-thuyet/ly-thuyet-bai-18-luy-thua-voi-so-mu-thuc.md`.
 Lệnh kiểm tra và nạp dùng chung với file bài tập (xem mục dưới). Sau khi nạp và xuất bản, bài giảng
 hiện ở trang Khóa học (nút **Vào học**).
 
@@ -165,7 +178,7 @@ hiện ở trang Khóa học (nút **Vào học**).
 Mở terminal ở thư mục dự án `mathmate-ai`, rồi chạy:
 
 ```
-node tools/de.js kiem-tra de-thi/toan-11/chuong-06-ham-so-mu-va-logarit
+node tools/de.js kiem-tra noi-dung-bai-hoc/toan-11/chuong-06-ham-so-mu-va-logarit
 ```
 
 Máy đọc mọi file trong thư mục, báo số câu từng file, và chỉ ra lỗi kèm số dòng, ví dụ:
@@ -178,8 +191,10 @@ Máy đọc mọi file trong thư mục, báo số câu từng file, và chỉ r
 Không còn lỗi thì nạp lên web:
 
 ```
-node tools/de.js nap de-thi/toan-11/chuong-06-ham-so-mu-va-logarit
+node tools/de.js nap noi-dung-bai-hoc/toan-11/chuong-06-ham-so-mu-va-logarit
 ```
+
+Đề thi thì trỏ vào thư mục trong `de-thi`, ví dụ `node tools/de.js nap de-thi/toan-9/de-thi-thu-cuoi-hki1`.
 
 Lệnh hỏi email và mật khẩu (admin gõ `admin` và mật khẩu quản trị; giáo viên đã duyệt dùng tài khoản của mình).
 Mặc định nạp lên trang thật; muốn thử trên máy thì thêm `--may` (dùng server `npx wrangler dev`).

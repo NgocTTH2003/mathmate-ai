@@ -104,7 +104,7 @@ async function upload(list, base) {
         const m = it.theory.meta;
         const body = m && it.text.slice(it.text.indexOf('---', it.text.indexOf('---') + 3) + 3).replace(/^\s*\n/, '');
         const r = await fetch(base + '/api/bank/lesson/import', { method: 'POST', headers: { 'Content-Type': 'application/json', Cookie: cookie },
-          body: JSON.stringify({ src: it.rel.replace(/^de-thi\//, ''), lesson: m.lesson, title: m.tieu_de, summary: m.mo_ta || '', minutes: m.thoi_luong, publish: m.xuat_ban, body }) });
+          body: JSON.stringify({ src: it.rel.replace(/^(de-thi|noi-dung-bai-hoc)\//, ''), lesson: m.lesson, title: m.tieu_de, summary: m.mo_ta || '', minutes: m.thoi_luong, publish: m.xuat_ban, body }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) { fail++; console.log(`${C.r}✗ ${it.rel}: ${d.error || 'Lỗi ' + r.status}${C.x}`); continue; }
         console.log(`${C.g}✓ ${it.rel}${C.x}  lý thuyết ${d.created ? 'mới' : d.changed ? 'đã cập nhật' : 'không đổi'}${C.d}  → ${d.status === 'published' ? 'đã xuất bản' : d.status === 'review' ? 'chờ admin duyệt' : 'bản nháp'}${C.x}`);
@@ -112,7 +112,7 @@ async function upload(list, base) {
       }
       const m = it.parsed.meta;
       const body = {
-        src: it.rel.replace(/^de-thi\//, ''),
+        src: it.rel.replace(/^(de-thi|noi-dung-bai-hoc)\//, ''),
         lesson: m.lesson,
         exam: m.ten_de ? { title: m.ten_de, kind: m.loai, minutes: m.thoi_gian, publish: m.xuat_ban } : null,
         questions: it.parsed.questions.map((q) => ({ so: q.so, type: q.type, level: q.level, content: q.content, solution: q.solution, data: q.data })),

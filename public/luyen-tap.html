@@ -99,7 +99,7 @@
   pick(user&&user.role==='student'&&user.grade?String(user.grade):'11');
   document.querySelectorAll('details.chapter.is-soon').forEach(function(d){d.addEventListener('toggle',function(){if(d.open&&d.classList.contains('is-soon'))d.open=false})});
 
-  // ══ Đề và bài tập đã xuất bản (nạp từ thư mục de-thi) ══
+  // ══ Đề và bài tập đã xuất bản (nạp từ thư mục de-thi và noi-dung-bai-hoc) ══
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML}
   function sc(b){
     if(!b)return '<span class="set-score none">Chưa làm</span>';
