@@ -268,7 +268,7 @@
     var TABS={slide:'bai-giang',dang:'cac-dang',luyen:'luyen-tap'};
     function show(t,scroll){
       if(!hasTabs)t='slide';
-      tab=t;
+      tab=t;document.getElementById('layout').classList.toggle('is-slide',t==='slide');
       ['slide','dang','luyen'].forEach(function(k){document.getElementById('p-'+k).hidden=k!==t;var b=document.getElementById('t-'+k);b.setAttribute('aria-selected',k===t);b.tabIndex=k===t?0:-1});
       try{history.replaceState(null,'','#'+TABS[t])}catch(e){}
       toc();prog();

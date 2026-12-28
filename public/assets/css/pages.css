@@ -1049,3 +1049,10 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
   .deck-hint{display:none}
   .bg-tabs button{padding:10px 12px;font-size:.88rem}
 }
+/* Tab slide: trình chiếu tràn hết chiều ngang, ẩn hai cột bên */
+.lesson-layout.v2.is-slide{grid-template-columns:minmax(0,1fr)}
+.lesson-layout.v2.is-slide .side,.lesson-layout.v2.is-slide .rail{display:none}
+.lesson-layout.v2.is-slide .article{max-width:none}
+.lesson-layout.v2.is-slide .deck-stage{height:clamp(460px,calc(100vh - 250px),760px);font-size:1.18rem;padding:8px max(34px,calc((100% - 1000px)/2)) 12px}
+.lesson-layout.v2.is-slide .lesson-head,.lesson-layout.v2.is-slide .bg-tabs{max-width:none}
+@media (max-width:640px){.lesson-layout.v2.is-slide .deck-stage{height:clamp(320px,calc(100dvh - 280px),560px);font-size:1rem;padding:4px 14px 8px}}
