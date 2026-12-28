@@ -113,7 +113,7 @@
     document.getElementById('meta').innerHTML=li('book',p.toc.length+' mục lý thuyết')+li('pen',nEx+' ví dụ có lời giải')+(L.minutes?li('clock','Khoảng '+L.minutes+' phút'):'')+(ex?li('ok',ex.count+' câu luyện tập'):'');
 
     var body=document.getElementById('body');
-    body.innerHTML=MMLyThuyet.renderLyThuyet(p.blocks);
+    body.innerHTML=MMLyThuyet.renderLyThuyet(p.blocks,{imgBase:'assets/hinh/'+(+L.grade)+'-'+(+L.chapter)+'/'});
 
     // Cột trái: các bài của chương
     var have={};(d.siblings||[]).forEach(function(s){have[s.lesson]=s.title});

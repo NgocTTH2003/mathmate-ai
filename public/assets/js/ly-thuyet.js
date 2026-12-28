@@ -10,7 +10,7 @@
   var BOXES = {
     'dinh-nghia': 'Định nghĩa', 'dinh-ly': 'Định lý', 'tinh-chat': 'Tính chất', 'cong-thuc': 'Công thức',
     'chu-y': 'Chú ý', 'nhan-xet': 'Nhận xét', 'meo': 'Mẹo nhớ', 'sai-lam': 'Sai lầm thường gặp', 'vi-du': 'Ví dụ',
-    'phuong-phap': 'Phương pháp', 'muc-tieu': 'Mục tiêu'
+    'phuong-phap': 'Phương pháp', 'muc-tieu': 'Mục tiêu', 'bai-tap': 'Bài tập'
   };
   var META = { 'lop': 'lop', 'lớp': 'lop', 'chuong': 'chuong', 'chương': 'chuong', 'bai': 'bai', 'bài': 'bai', 'loai': 'loai', 'loại': 'loai',
     'tieu_de': 'tieu_de', 'tiêu_đề': 'tieu_de', 'mo_ta': 'mo_ta', 'mô_tả': 'mo_ta', 'thoi_luong': 'thoi_luong', 'thời_lượng': 'thoi_luong',
@@ -116,9 +116,17 @@
     // Công thức riêng dòng ($$...$$) tự xuống dòng: bỏ dấu xuống dòng thừa quanh nó
     t = t.replace(/\n*\u0001(\u0000\d+\u0000)\n*/g, '$1');
     t = esc(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, '<em class="small">[Hình vẽ]</em>').replace(/\n/g, '<br>');
+      .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, figure).replace(/\n/g, '<br>');
     return t.replace(/\u0000(\d+)\u0000/g, function (_, k) { return esc(keep[+k]); });
   }
+  // Hình: chỉ nhận tên file an toàn trong thư mục hinh/ của chương; ảnh nằm ở assets/hinh/<lop>-<chuong>/
+  var IMG_BASE = '';
+  function figure(_, alt, src) {
+    var f = String(src).replace(/^\.?\/?hinh\//, '');
+    if (!IMG_BASE || !/^[a-z0-9][a-z0-9._-]*\.(png|jpe?g|webp|svg)$/i.test(f)) return '<em class="small">[Hình vẽ]</em>';
+    return '<span class="lt-fig"><img src="' + IMG_BASE + f + '" alt="' + alt + '" loading="lazy">' + (alt ? '<span class="lt-cap">' + alt + '</span>' : '') + '</span>';
+  }
+  function render(blocks, opts) { IMG_BASE = (opts && opts.imgBase) || ''; return renderList(blocks); }
   function renderList(blocks) {
     return blocks.map(function (b) {
       if (b.t === 'h2') return '<h2 id="' + b.id + '">' + inline(b.text) + '</h2>';
@@ -138,5 +146,5 @@
       return '';
     }).join('');
   }
-  return { parseLyThuyet: parseLyThuyet, renderLyThuyet: renderList, boxes: BOXES };
+  return { parseLyThuyet: parseLyThuyet, renderLyThuyet: render, boxes: BOXES };
 });

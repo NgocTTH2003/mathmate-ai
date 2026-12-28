@@ -169,9 +169,10 @@ Nội dung viết như sau:
 | `dinh-ly` | Định lý | `nhan-xet` | Nhận xét |
 | `tinh-chat` | Tính chất | `meo` | Mẹo nhớ |
 | `cong-thuc` | Công thức | `sai-lam` | Sai lầm thường gặp |
-| `vi-du` | Ví dụ | | |
+| `vi-du` | Ví dụ | `bai-tap` | Bài tập (tự luyện) |
+| `phuong-phap` | Phương pháp | `muc-tieu` | Mục tiêu bài học |
 
-- Trong hộp `vi-du`, dòng `--- lời giải` tách đề và lời giải. Lời giải được **ẩn**, học sinh bấm
+- Trong hộp `vi-du` hoặc `bai-tap`, dòng `--- lời giải` tách đề và lời giải. Lời giải được **ẩn**, học sinh bấm
   "Xem lời giải" mới hiện (để tự làm trước).
 
 ```
@@ -181,6 +182,10 @@ Tính $27^{\frac{2}{3}}$.
 $27^{\frac{2}{3}}=\left(\sqrt[3]{27}\right)^2=9$.
 :::
 ```
+
+- **Hình vẽ:** viết `![Chú thích hình](hinh/ten-file.png)` trên một dòng riêng. Tên file chỉ dùng chữ thường không dấu,
+  số và dấu `-` (ví dụ `bai-18-bai-13.png`). Ảnh đặt ở `public/assets/hinh/<lớp>-<chương>/` (ví dụ `public/assets/hinh/9-6/`)
+  rồi đưa lên web cùng mã nguồn. Đây là thư mục công khai: **chỉ để hình đề bài, hình minh họa**, không để ảnh chụp đáp án.
 
 Xem file mẫu đầy đủ: `noi-dung-bai-hoc/toan-11/chuong-06-ham-so-mu-va-logarit/ly-thuyet/ly-thuyet-bai-18-luy-thua-voi-so-mu-thuc.md`.
 Lệnh kiểm tra và nạp dùng chung với file bài tập (xem mục dưới). Sau khi nạp và xuất bản, bài giảng
