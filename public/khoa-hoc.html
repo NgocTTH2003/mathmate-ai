@@ -156,7 +156,7 @@
         var code=g+'.'+c.n+'.'+l[0],L=les[code],E=exs[code],acts='';
         // Bài 4 Toán 11 có trang riêng từ trước
         var legacy=code==='11.1.4'&&!L;
-        if(L||legacy)acts+='<a class="btn btn-primary btn-sm" href="'+(legacy?'bai-hoc.html':'bai-giang.html?bai='+code)+'">Lý thuyết</a>';
+        if(L||legacy)acts+='<a class="btn btn-primary btn-sm" href="'+(legacy?'bai-hoc.html':'bai-giang.html?bai='+code)+'">Vào học</a>';
         if(E&&E.length)acts+=examBtn(E,'Bài tập');else if(legacy)acts+='<a class="btn btn-ghost btn-sm" href="lam-bai.html">Bài tập</a>';
         if(acts)has++;
         var sub=L?(L.summary||'Lý thuyết, ví dụ có lời giải'+(E?', bài tập theo dạng':'')):legacy?'Lý thuyết, ví dụ có lời giải, 8 câu luyện tập':E?'Bài tập theo dạng · '+examSub(E,''):'Lý thuyết và bài tập theo dạng đang biên soạn';
