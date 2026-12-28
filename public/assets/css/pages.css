@@ -968,3 +968,17 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
 .feat-text .feature-points li>*{min-width:0}
 .feat-title h3,.feature-wrap .feat-title h3{font-size:clamp(1.15rem,1.35vw,1.5rem);text-wrap:balance}
 .feat-no,.feature-wrap .feat-no{font-size:clamp(2.1rem,3vw,2.8rem)}
+
+/* Trang Khóa học: tiêu đề lớn + các ý xếp ngang */
+.kh-title{font-family:var(--f-head);font-size:clamp(2.4rem,5vw,3.6rem);font-weight:700;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(100deg,#9F87FF 0%,#B77CFF 55%,#E27BD0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block}
+[data-theme="light"] .kh-title{background-image:linear-gradient(100deg,#5B3FE6 0%,#8A3FE0 55%,#C93C9C 100%)}
+.kh-title::after{content:"";display:block;width:64px;height:4px;border-radius:4px;margin-top:14px;background:var(--grad)}
+.kh-tagline{margin-top:16px;font-family:var(--f-head);font-size:clamp(1.1rem,1.6vw,1.35rem);font-weight:600;color:var(--text)}
+.kh-desc{margin-top:18px;max-width:46em;font-size:1.05rem;line-height:1.7;color:var(--text-2);text-align:justify;text-justify:inter-word}
+.kh-desc b{color:var(--text);font-weight:600}
+.kh-points{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 0;padding:0}
+.kh-points li{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;font-size:.92rem;color:var(--text-2);background:rgba(124,92,255,.08);border:1px solid var(--line)}
+.kh-points li::before{content:"";width:15px;height:15px;flex:none;background:var(--grad);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5l3.2 3.2L13 4.8'/%3E%3C/svg%3E") center/contain no-repeat}
+.kh-points li b{color:var(--text);font-weight:600}
+.kh-points li.is-free{border-color:rgba(240,98,184,.45);background:rgba(240,98,184,.10)}
+@media (max-width:620px){.kh-points{gap:8px}.kh-points li{font-size:.88rem;padding:7px 12px}}
