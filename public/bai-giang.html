@@ -33,20 +33,44 @@
     <div class="crumbs" id="crumbs"></div>
     <div class="preview-note" id="preview" hidden>Bạn đang xem thử bài giảng chưa xuất bản.</div>
     <div class="lesson-head">
+      <span class="excl"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2 2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z"/></svg>Bài giảng độc quyền MathMate</span>
       <h1 id="title"></h1>
       <p class="lead" id="lead"></p>
       <ul class="lesson-meta" id="meta" aria-label="Bài học gồm"></ul>
     </div>
-    <div class="lt-body" id="body"></div>
-    <div id="theory-end" aria-hidden="true"></div>
-    <section class="panel lesson-end" id="end"></section>
+    <div class="bg-tabs" role="tablist" aria-label="Phần của bài học" id="tabs">
+      <button type="button" role="tab" id="t-slide" data-tab="slide" aria-controls="p-slide" aria-selected="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Xem bài giảng</button>
+      <button type="button" role="tab" id="t-dang" data-tab="dang" aria-controls="p-dang" aria-selected="false">Các dạng toán và phương pháp giải</button>
+      <button type="button" role="tab" id="t-luyen" data-tab="luyen" aria-controls="p-luyen" aria-selected="false">Luyện tập</button>
+    </div>
+
+    <section class="bg-pane" id="p-slide" role="tabpanel" aria-labelledby="t-slide">
+      <div class="deck" id="deck" aria-roledescription="trình chiếu" aria-label="Bài giảng dạng slide">
+        <div class="deck-top">
+          <span class="deck-kicker" id="deck-kicker"></span>
+          <span class="deck-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18 9 6l3 7 3-7 5 12"/><path d="M8.5 14h7"/></svg></span>MathMate</span>
+        </div>
+        <div class="deck-stage lt-body" id="deck-stage" aria-live="polite"></div>
+        <div class="deck-nav">
+          <button type="button" class="deck-btn" id="deck-prev" aria-label="Slide trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="deck-prog" aria-hidden="true"><i id="deck-fill"></i></div>
+          <span class="deck-no" id="deck-no">1 / 1</span>
+          <button type="button" class="deck-btn" id="deck-next" aria-label="Slide sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+          <button type="button" class="deck-btn" id="deck-fs" aria-label="Toàn màn hình"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="deck-foot">Bài giảng độc quyền MathMate</div>
+      </div>
+      <p class="deck-hint">Dùng phím mũi tên ← → hoặc vuốt ngang để chuyển slide.</p>
+    </section>
+    <section class="bg-pane lt-body" id="p-dang" role="tabpanel" aria-labelledby="t-dang" hidden></section>
+    <section class="bg-pane lt-body" id="p-luyen" role="tabpanel" aria-labelledby="t-luyen" hidden></section>
   </article>
 
   <aside class="rail" aria-label="Mục lục bài giảng">
     <div class="rail-card">
       <div class="rail-prog">
         <div class="ring" id="rail-ring" style="--deg:0deg"><span id="rail-pct">0%</span></div>
-        <div><b>Đã đọc</b><small id="rail-count">0 ví dụ đã xem lời giải</small></div>
+        <div><b>Đã xem bài giảng</b><small id="rail-count">Slide 1</small></div>
       </div>
       <nav class="rail-toc" id="toc" aria-label="Trong bài"><p>Trong bài</p></nav>
       <a class="btn btn-primary btn-block" id="rail-cta" href="luyen-tap.html">Luyện tập</a>
@@ -55,7 +79,7 @@
 </div>
 
 <div class="m-bar" id="m-bar" hidden>
-  <div class="m-prog"><b id="m-count">Đã đọc 0%</b><span class="bar"><i id="m-fill" style="width:0%"></i></span></div>
+  <div class="m-prog"><b id="m-count">Đã xem 0%</b><span class="bar"><i id="m-fill" style="width:0%"></i></span></div>
   <a class="btn btn-primary btn-sm" id="m-cta" href="luyen-tap.html">Luyện tập</a>
 </div>
 </main>
@@ -101,21 +125,78 @@
   function render(d){
     var L=d.lesson,p=MMLyThuyet.parseLyThuyet('---\nlop: '+L.grade+'\nchuong: '+L.chapter+'\nbai: '+L.lesson.split('.')[2]+'\ntieu_de: x\n---\n'+L.body);
     var num=L.lesson.split('.')[2],chLabel=Cu?Cu.chapterLabel(L.grade,L.chapter):'Chương '+L.chapter;
+    var opts={imgBase:'assets/hinh/'+(+L.grade)+'-'+(+L.chapter)+'/'};
+    function R(bl){return MMLyThuyet.renderLyThuyet(bl,opts)}
     document.title='Bài '+num+'. '+L.title+' | MathMate';
-    var CO0=Cu&&Cu.courseOf?Cu.courseOf(L.grade,L.chapter):null;
-    document.getElementById('crumbs').innerHTML='<a href="khoa-hoc.html">Khóa học</a> / <a href="khoa-hoc.html'+(CO0?'?khoa='+CO0.id:'')+'">'+esc(CO0?CO0.name:'Toán '+L.grade)+'</a> / '+esc(chLabel.split('.')[0])+' / Bài '+esc(num);
+    var CO=Cu&&Cu.courseOf?Cu.courseOf(L.grade,L.chapter):null;
+    document.getElementById('crumbs').innerHTML='<a href="khoa-hoc.html">Khóa học</a> / <a href="khoa-hoc.html'+(CO?'?khoa='+CO.id:'')+'">'+esc(CO?CO.name:'Toán '+L.grade)+'</a> / '+esc(chLabel.split('.')[0])+' / Bài '+esc(num);
     document.getElementById('preview').hidden=!L.preview;
     document.getElementById('title').textContent='Bài '+num+'. '+L.title;
     document.getElementById('lead').textContent=L.summary||'';
-    var boxes=p.blocks.filter(function(b){return b.t==='box'}),nEx=boxes.filter(function(b){return b.kind==='vi-du'}).length;
-    var ex=d.exams[0],I={book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
+
+    // ── Chia nội dung: lý thuyết (trước mục "Dạng ...") | các dạng (phương pháp, ví dụ) | bài tập tự luyện
+    var theory=[],dang=[],grp=null,mode='theory';
+    p.blocks.forEach(function(b){
+      if(b.t==='h2'&&(/^Dạng\s/i.test(b.text)||mode!=='theory')){grp={h:b,pre:[],ex:[]};dang.push(grp);mode='dang';return}
+      if(mode==='theory'){theory.push(b);return}
+      if(b.t==='h3'&&/tự luyện|bài tập/i.test(b.text)){mode='luyen';return}
+      if(b.t==='box'&&b.kind==='bai-tap'){grp.ex.push(b);return}
+      (mode==='luyen'?grp.ex:grp.pre).push(b);
+    });
+    var nBT=0;dang.forEach(function(g){g.ex.forEach(function(b){if(b.t==='box'&&b.kind==='bai-tap')nBT++})});
+
+    // ── Slide: bìa, mục tiêu, lý thuyết (mỗi hộp một slide, đoạn ngắn gộp vào slide trước), phương pháp + ví dụ từng dạng, kết thúc
+    var slides=[],kick='';
+    function size(bl){return bl.reduce(function(s,b){var j=JSON.stringify(b);return s+j.length+(b.t==='table'?260:0)+((j.match(/!\[/g)||[]).length*2000)},0)}
+    slides.push({type:'cover'});
+    theory.forEach(function(b){
+      if(b.t==='h2'){kick=b.text;return}
+      if(b.t==='h3'){slides.push({k:kick,bl:[b],open:true});return}
+      if(b.t==='box'&&b.kind==='muc-tieu'){slides.push({k:'Mục tiêu bài học',bl:[b]});return}
+      var last=slides[slides.length-1];
+      if(last&&last.open&&last.k===kick){last.bl.push(b);last.open=b.t!=='box';return}
+      if(last&&last.k===kick&&last.bl&&size(last.bl)+size([b])<(b.t==='box'?800:1000)){last.bl.push(b);return}
+      slides.push({k:kick,bl:[b],open:false});
+    });
+    var nTheory=slides.length;
+    if(dang.length)slides.push({type:'part',t:'Các dạng toán và ví dụ mẫu',s:dang.length+' dạng toán, mỗi dạng có phương pháp giải và ví dụ mẫu có lời giải từng bước.'});
+    dang.forEach(function(g){
+      var pre=g.pre.filter(function(b){return !(b.t==='h3')&&!(b.t==='box'&&b.kind==='vi-du')});
+      if(pre.length)slides.push({k:g.h.text,bl:pre});
+      g.pre.forEach(function(b){if(b.t==='box'&&b.kind==='vi-du')slides.push({k:g.h.text,ex:b})});
+    });
+    slides.push({type:'end'});
+
+    var ex=d.exams[0],stage=document.getElementById('deck-stage');
+    stage.innerHTML=slides.map(function(s,i){
+      var inner;
+      if(s.type==='cover')inner='<div class="sl-cover"><span class="sl-eyebrow">'+esc(chLabel)+'</span><h2>Bài '+esc(num)+'. '+esc(L.title)+'</h2>'+(L.summary?'<p>'+esc(L.summary)+'</p>':'')+'<span class="sl-excl">Bài giảng độc quyền MathMate</span></div>';
+      else if(s.type==='part')inner='<div class="sl-cover sl-part"><span class="sl-eyebrow">Phần tiếp theo</span><h2>'+esc(s.t)+'</h2><p>'+esc(s.s)+'</p></div>';
+      else if(s.type==='end')inner='<div class="sl-cover sl-end"><span class="sl-eyebrow">Hoàn thành</span><h2>Bạn đã xem hết bài giảng!</h2><p>Ôn lại cách làm từng dạng hoặc tự luyện ngay để nắm chắc bài.</p><div class="sl-acts">'+(dang.length?'<button type="button" class="btn btn-ghost" data-go="dang">Các dạng toán</button><button type="button" class="btn btn-primary" data-go="luyen">Luyện tập</button>':'<a class="btn btn-primary" href="'+(ex?'lam-de.html?id='+ex.id:'luyen-tap.html')+'">Luyện tập</a>')+'</div></div>';
+      else if(s.ex){
+        var b=s.ex,steps=b.solution.map(function(x){return '<div class="sl-step" hidden>'+R([x])+'</div>'}).join('');
+        inner='<div class="sl-body">'+R([{t:'box',kind:b.kind,title:b.title,body:b.body,solution:[]}]).replace(/<\/div>$/,'')+
+          (steps?'<div class="sl-sol">'+steps+'<button type="button" class="btn btn-ghost btn-sm sl-reveal">Xem lời giải</button></div>':'')+'</div></div>';
+      }
+      else inner='<div class="sl-body">'+R(s.bl)+'</div>';
+      return '<div class="slide'+(s.type?' is-'+s.type:'')+'" data-i="'+i+'"'+(i?' hidden':'')+' role="group" aria-roledescription="slide" aria-label="Slide '+(i+1)+' / '+slides.length+'">'+inner+'</div>';
+    }).join('');
+
+    // ── Tab 2 và 3
+    var paneD=document.getElementById('p-dang'),paneL=document.getElementById('p-luyen');
+    paneD.innerHTML=dang.map(function(g){return R([g.h].concat(g.pre))}).join('');
+    var quiz=ex?'<div class="panel lesson-end bg-quiz"><div><h2 style="font-size:1.15rem;margin-bottom:4px">Trắc nghiệm online</h2><p>'+ex.count+' câu theo ba dạng của đề thi, chấm điểm ngay khi nộp bài.</p></div><a class="btn btn-primary" href="lam-de.html?id='+ex.id+'">Làm bài trắc nghiệm</a></div>':'';
+    var luyenToc=[];
+    paneL.innerHTML='<p class="bg-intro">'+nBT+' bài tự luyện xếp theo dạng. Tự làm ra giấy trước, rồi bấm <b>Xem lời giải</b> để đối chiếu.</p>'+quiz+
+      dang.filter(function(g){return g.ex.length}).map(function(g){var id='luyen-'+g.h.id;luyenToc.push({id:id,text:g.h.text});return '<h2 id="'+id+'">'+MMLyThuyet.renderLyThuyet([g.h]).replace(/^<h2 id="[^"]*">|<\/h2>$/g,'')+'</h2>'+R(g.ex)}).join('');
+    var hasTabs=dang.length>0;
+    document.getElementById('tabs').hidden=!hasTabs;
+
+    var I={play:'<path d="M8 5.5v13l10.5-6.5z"/>',book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>'};
     function li(k,t){return '<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+I[k]+'</svg>'+t+'</li>'}
-    document.getElementById('meta').innerHTML=li('book',p.toc.length+' mục lý thuyết')+li('pen',nEx+' ví dụ có lời giải')+(L.minutes?li('clock','Khoảng '+L.minutes+' phút'):'')+(ex?li('ok',ex.count+' câu luyện tập'):'');
+    document.getElementById('meta').innerHTML=li('play',slides.length+' slide bài giảng')+(dang.length?li('book',dang.length+' dạng toán'):'')+(nBT?li('pen',nBT+' bài tự luyện có lời giải'):'')+(L.minutes?li('clock','Khoảng '+L.minutes+' phút'):'')+(ex?li('ok',ex.count+' câu trắc nghiệm'):'');
 
-    var body=document.getElementById('body');
-    body.innerHTML=MMLyThuyet.renderLyThuyet(p.blocks,{imgBase:'assets/hinh/'+(+L.grade)+'-'+(+L.chapter)+'/'});
-
-    // Cột trái: các bài của chương
+    // ── Cột trái: các bài của chương
     var have={};(d.siblings||[]).forEach(function(s){have[s.lesson]=s.title});
     var side='<h2>'+esc(chLabel)+'</h2>';
     (Cu?Cu.lessonsOf(L.grade,L.chapter):[]).forEach(function(x){
@@ -125,43 +206,129 @@
       else if(have[x.id])side+='<a href="bai-giang.html?bai='+x.id+'"><span class="n">'+n+'</span>'+esc(label)+'</a>';
       else side+='<button type="button" class="is-soon" data-soon="Bài '+n+'"><span class="n">'+n+'</span>'+esc(label)+'</button>';
     });
-    if(ex)side+='<a href="lam-de.html?id='+ex.id+'"><span class="n">✓</span>Luyện tập bài '+esc(num)+'</a>';
-    var CO=Cu&&Cu.courseOf?Cu.courseOf(L.grade,L.chapter):null;
+    if(ex)side+='<a href="lam-de.html?id='+ex.id+'"><span class="n">✓</span>Trắc nghiệm bài '+esc(num)+'</a>';
     side+='<a href="khoa-hoc.html'+(CO?'?khoa='+CO.id:'')+'" class="side-back">← Tất cả chương của '+esc(CO?CO.name:'Toán '+L.grade)+'</a>';
     document.getElementById('side').innerHTML=side;
 
-    // Mục lục bên phải
-    document.getElementById('toc').innerHTML='<p>Trong bài</p>'+p.toc.map(function(t){return '<a href="#'+t.id+'" data-spy="'+t.id+'">'+esc(t.text.replace(/\$/g,''))+'</a>'}).join('');
-
-    // Cuối bài và nút luyện tập
     var cta=ex?'lam-de.html?id='+ex.id:'luyen-tap.html';
     ['rail-cta','m-cta'].forEach(function(id){document.getElementById(id).href=cta});
-    document.getElementById('rail-cta').textContent=ex?'Làm bài luyện tập':'Xem bài luyện tập';
-    document.getElementById('end').innerHTML='<div><h2 style="font-size:1.25rem;margin-bottom:6px">Đọc xong lý thuyết rồi!</h2><p>'+
-      (ex?'Làm ngay '+ex.count+' câu luyện tập theo ba dạng của đề thi để kiểm tra mức độ nắm bài.':'Bài luyện tập của bài này đang được biên soạn.')+'</p></div>'+
-      '<a class="btn btn-primary" href="'+cta+'">'+(ex?'Làm bài luyện tập':'Xem các bài luyện tập')+'</a>';
+    document.getElementById('rail-cta').textContent=ex?'Làm bài trắc nghiệm':'Xem bài luyện tập';
+    document.getElementById('m-cta').textContent=ex?'Trắc nghiệm':'Luyện tập';
 
     document.getElementById('layout').hidden=false;document.getElementById('m-bar').hidden=false;
-    math(document.querySelector('.article'));math(document.getElementById('toc'));
+    math(document.querySelector('.article'));
 
-    // Đếm ví dụ đã xem lời giải, thanh tiến độ đọc, mục đang đọc
-    var key='mm_bg_'+L.lesson,seen={};try{seen=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
-    var sols=body.querySelectorAll('.lt-sol');
-    sols.forEach(function(s,i){if(seen[i])s.closest('.lt-box').classList.add('seen');s.addEventListener('toggle',function(){if(s.open){seen[i]=1;s.closest('.lt-box').classList.add('seen');try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}prog()}})});
-    function prog(){
-      var h=document.documentElement,max=Math.max(1,h.scrollHeight-h.clientHeight),pct=Math.min(100,Math.round(h.scrollTop/max*100));
-      document.getElementById('read-bar').style.width=pct+'%';
-      var endTop=document.getElementById('theory-end').getBoundingClientRect().top,readPct=Math.min(100,Math.round((window.innerHeight-body.getBoundingClientRect().top)/Math.max(1,endTop-body.getBoundingClientRect().top+window.innerHeight)*100));
-      readPct=Math.max(0,readPct);if(readPct>(seen.r||0)){seen.r=readPct;try{localStorage.setItem(key,JSON.stringify(seen))}catch(e){}}
-      var r=seen.r||0,ns=Object.keys(seen).filter(function(k){return k!=='r'}).length;
-      document.getElementById('rail-ring').style.setProperty('--deg',(r*3.6)+'deg');document.getElementById('rail-pct').textContent=r+'%';
-      document.getElementById('rail-count').textContent=ns+'/'+sols.length+' ví dụ đã xem lời giải';
-      document.getElementById('m-count').textContent='Đã đọc '+r+'%';document.getElementById('m-fill').style.width=r+'%';
-      var cur=null;p.toc.forEach(function(t){var el=document.getElementById(t.id);if(el&&el.getBoundingClientRect().top<140)cur=t.id});
-      document.querySelectorAll('#toc a').forEach(function(a){a.classList.toggle('on',a.dataset.spy===cur)});
+    // ── Trạng thái đã xem (lưu trên máy)
+    var key='mm_slide_'+L.lesson,st={s:0,m:0,sol:{}};try{var o=JSON.parse(localStorage.getItem(key)||'null');if(o&&typeof o==='object')st={s:+o.s||0,m:+o.m||0,sol:o.sol||{}}}catch(e){}
+    function save(){try{localStorage.setItem(key,JSON.stringify(st))}catch(e){}}
+    var cur=Math.min(st.s,slides.length-1),els=stage.querySelectorAll('.slide'),tab='slide';
+
+    // ── Trình chiếu
+    function kickOf(i){var s=slides[i];return s.type==='cover'?'Bài '+num:s.type==='part'?'Phần 2':s.type==='end'?'Kết thúc':(s.k||'')}
+    function go(i,focus){
+      i=Math.max(0,Math.min(slides.length-1,i));
+      els[cur].hidden=true;cur=i;els[cur].hidden=false;
+      var kk=document.getElementById('deck-kicker');kk.innerHTML=esc(kickOf(i));math(kk);
+      document.getElementById('deck-no').textContent=(i+1)+' / '+slides.length;
+      document.getElementById('deck-fill').style.width=((i+1)/slides.length*100)+'%';
+      document.getElementById('deck-prev').disabled=i===0;document.getElementById('deck-next').disabled=i===slides.length-1;
+      stage.scrollTop=0;
+      st.s=i;if(i>st.m)st.m=i;save();prog();
+      if(focus)stage.focus({preventScroll:true});
     }
-    window.addEventListener('scroll',prog,{passive:true});window.addEventListener('resize',prog);prog();
-    if(location.hash){var t=document.getElementById(location.hash.slice(1));if(t)setTimeout(function(){t.scrollIntoView()},300)}
+    document.getElementById('deck-prev').onclick=function(){go(cur-1)};
+    document.getElementById('deck-next').onclick=function(){go(cur+1)};
+    stage.setAttribute('tabindex','-1');
+    stage.addEventListener('click',function(e){
+      var r=e.target.closest('.sl-reveal');
+      if(r){var box=r.parentNode,nx=box.querySelector('.sl-step[hidden]');if(nx){nx.hidden=false;}
+        var left=box.querySelectorAll('.sl-step[hidden]').length;
+        if(left)r.textContent='Bước tiếp theo ('+left+' bước nữa)';else{r.remove();st.sol[cur]=1;save();prog()}
+        if(nx&&stage.scrollHeight>stage.clientHeight)nx.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+      var g=e.target.closest('[data-go]');if(g)show(g.dataset.go,true);
+    });
+    document.addEventListener('keydown',function(e){
+      if(tab!=='slide'||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||''))return;
+      if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}
+      else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}
+      else if(e.key==='Home'){go(0)}else if(e.key==='End'){go(slides.length-1)}
+    });
+    var tx=null,ty=0;
+    stage.addEventListener('touchstart',function(e){if(e.touches.length===1){tx=e.touches[0].clientX;ty=e.touches[0].clientY}},{passive:true});
+    stage.addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1))},{passive:true});
+    var deck=document.getElementById('deck');
+    document.getElementById('deck-fs').onclick=function(){
+      if(document.fullscreenElement){document.exitFullscreen();return}
+      if(deck.classList.contains('is-full')){deck.classList.remove('is-full');document.body.style.overflow='';return}
+      if(deck.requestFullscreen)deck.requestFullscreen().catch(function(){deck.classList.add('is-full')});else{deck.classList.add('is-full');document.body.style.overflow='hidden'}
+    };
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&deck.classList.contains('is-full')){deck.classList.remove('is-full');document.body.style.overflow=''}});
+
+    // ── Tab
+    var TABS={slide:'bai-giang',dang:'cac-dang',luyen:'luyen-tap'};
+    function show(t,scroll){
+      if(!hasTabs)t='slide';
+      tab=t;
+      ['slide','dang','luyen'].forEach(function(k){document.getElementById('p-'+k).hidden=k!==t;var b=document.getElementById('t-'+k);b.setAttribute('aria-selected',k===t);b.tabIndex=k===t?0:-1});
+      try{history.replaceState(null,'','#'+TABS[t])}catch(e){}
+      toc();prog();
+      if(scroll)document.getElementById('tabs').scrollIntoView({behavior:'smooth',block:'start'});
+    }
+    document.getElementById('tabs').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b)show(b.dataset.tab)});
+    document.getElementById('tabs').addEventListener('keydown',function(e){
+      var ks=['slide','dang','luyen'],i=ks.indexOf(tab);
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();e.stopPropagation();var n=ks[(i+(e.key==='ArrowRight'?1:2))%3];show(n);document.getElementById('t-'+n).focus()}
+    });
+
+    // ── Mục lục bên phải theo tab
+    var tocEl=document.getElementById('toc');
+    function toc(){
+      var items;
+      if(tab==='slide'){
+        var seenK={};items=[];
+        slides.forEach(function(s,i){var k=s.type==='cover'?'Mở đầu':s.type==='part'?null:s.type==='end'?'Kết thúc':s.k;if(k&&!seenK[k]){seenK[k]=1;items.push({go:i,text:k})}});
+      }else items=(tab==='dang'?dang.map(function(g){return {id:g.h.id,text:g.h.text}}):luyenToc);
+      tocEl.innerHTML='<p>'+(tab==='slide'?'Trong bài giảng':tab==='dang'?'Các dạng toán':'Bài tập theo dạng')+'</p>'+items.map(function(t){
+        return '<a href="#'+(t.id||'')+'"'+(t.id?' data-spy="'+t.id+'"':' data-slide="'+t.go+'"')+'>'+esc(t.text.replace(/\$/g,''))+'</a>'}).join('');
+      math(tocEl);spy();
+    }
+    tocEl.addEventListener('click',function(e){
+      var a=e.target.closest('a');if(!a)return;e.preventDefault();
+      if(a.dataset.slide!=null){go(+a.dataset.slide);document.getElementById('deck').scrollIntoView({behavior:'smooth',block:'start'})}
+      else{var t=document.getElementById(a.dataset.spy);if(t)t.scrollIntoView({behavior:'smooth'})}
+    });
+    function spy(){
+      var on=null;
+      if(tab==='slide'){tocEl.querySelectorAll('a[data-slide]').forEach(function(a){if(+a.dataset.slide<=cur)on=a});}
+      else tocEl.querySelectorAll('a[data-spy]').forEach(function(a){var el=document.getElementById(a.dataset.spy);if(el&&el.getBoundingClientRect().top<140)on=a});
+      tocEl.querySelectorAll('a').forEach(function(a){a.classList.toggle('on',a===on)});
+    }
+
+    // ── Lời giải đã mở ở tab 2, 3
+    [paneD,paneL].forEach(function(pane,pi){
+      pane.querySelectorAll('.lt-sol').forEach(function(s,i){
+        var id=(pi?'l':'d')+i;if(st.sol[id])s.closest('.lt-box').classList.add('seen');
+        s.addEventListener('toggle',function(){if(s.open){st.sol[id]=1;s.closest('.lt-box').classList.add('seen');save();prog()}});
+      });
+    });
+
+    // ── Tiến độ
+    function prog(){
+      var pct=Math.round((st.m+1)/slides.length*100),nsol=Object.keys(st.sol).length;
+      document.getElementById('rail-ring').style.setProperty('--deg',(pct*3.6)+'deg');document.getElementById('rail-pct').textContent=pct+'%';
+      document.getElementById('rail-count').textContent='Slide '+(cur+1)+'/'+slides.length+(nsol?' · '+nsol+' lời giải đã xem':'');
+      document.getElementById('m-count').textContent='Đã xem '+pct+'% bài giảng';document.getElementById('m-fill').style.width=pct+'%';
+      var bar;
+      if(tab==='slide')bar=(cur+1)/slides.length*100;
+      else{var h=document.documentElement;bar=Math.min(100,h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100)}
+      document.getElementById('read-bar').style.width=bar+'%';
+      spy();
+    }
+    window.addEventListener('scroll',function(){if(tab!=='slide')prog()},{passive:true});
+
+    var h0=location.hash.slice(1),start='slide';
+    Object.keys(TABS).forEach(function(k){if(TABS[k]===h0)start=k});
+    go(cur);show(start);
   }
 })();
 </script>
