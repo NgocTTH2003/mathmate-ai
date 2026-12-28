@@ -790,6 +790,7 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
 .course-card:hover{transform:translateY(-3px);border-color:rgba(124,92,255,.5)}
 .cc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .cc-num{font-family:var(--f-head);font-size:3rem;font-weight:700;line-height:1;letter-spacing:-.04em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cc-num.cc-word{font-size:clamp(1.5rem,2.1vw,1.9rem);line-height:1.15;letter-spacing:-.02em;padding-bottom:2px}
 .course-card.prep .cc-num{background:linear-gradient(120deg,#F062B8,#A85CF5);-webkit-background-clip:text;background-clip:text}
 .course-card p{font-size:.92rem}
 .cc-meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.84rem;color:var(--text-3)}

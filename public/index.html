@@ -263,9 +263,9 @@
   var Cu=window.MMCurriculum,el=document.getElementById('home-courses');if(!Cu||!el)return;
   function esc(x){var d=document.createElement('div');d.textContent=x==null?'':String(x);return d.innerHTML}
   el.innerHTML=Cu.courses.map(function(c){
-    var nL=c.chapters.reduce(function(s,x){return s+x.lessons.length},0),big=c.kind==='grade'?c.grade:(c.id==='on-thi-vao-10'?'10':'TN');
-    return '<a class="panel course-card'+(c.kind==='prep'?' prep':'')+'" href="khoa-hoc.html?khoa='+c.id+'"><div class="cc-top"><span class="cc-num">'+big+'</span><span class="pill pill-mint">Miễn phí</span></div>'+
-      '<h3>'+esc(c.name)+'</h3><p>'+esc(c.desc)+'</p><div class="cc-meta"><span>'+c.chapters.length+(c.kind==='prep'?' chuyên đề':' chương')+'</span><span>'+nL+' bài</span><span>'+c.exams.length+' đề</span></div>'+
+    var nL=c.chapters.reduce(function(s,x){return s+x.lessons.length},0),big=c.kind==='grade'?c.grade:(c.big||c.title);
+    return '<a class="panel course-card'+(c.kind==='prep'?' prep':'')+'" href="khoa-hoc.html?khoa='+c.id+'"><div class="cc-top"><span class="cc-num'+(c.kind==='grade'?'':' cc-word')+'">'+esc(big)+'</span><span class="pill pill-mint">Miễn phí</span></div>'+
+      '<h3>'+esc(c.cardName||c.name)+'</h3><p>'+esc(c.desc)+'</p><div class="cc-meta"><span>'+c.chapters.length+(c.kind==='prep'?' chuyên đề':' chương')+'</span><span>'+nL+' bài</span><span>'+c.exams.length+' đề</span></div>'+
       '<span class="btn btn-primary btn-sm">Vào khóa học</span></a>';
   }).join('');
 })();

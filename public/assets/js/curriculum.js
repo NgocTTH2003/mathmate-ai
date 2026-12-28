@@ -67,7 +67,8 @@
         ch(6, 'Xác suất có điều kiện', [[18, 'Xác suất có điều kiện'], [19, 'Công thức xác suất toàn phần và công thức Bayes']])
       ] },
     { id: 'on-thi-vao-10', grade: '9', title: 'Ôn thi vào 10', name: 'Ôn thi vào lớp 10', kind: 'prep',
-      desc: 'Ôn theo chuyên đề trọng tâm của đề tuyển sinh vào lớp 10, kèm đề thi thử có lời giải.',
+      big: 'Ôn thi vào 10', cardName: 'Đề tuyển sinh lớp 10 Hà Nội',
+      desc: 'Ôn theo chuyên đề trọng tâm, bám sát cấu trúc đề tuyển sinh vào lớp 10 của Sở GD&ĐT Hà Nội, kèm đề thi thử có lời giải.',
       examsTitle: 'Đề thi thử vào lớp 10', exams: MOCK(10), chapters: [
         ch(51, 'Căn thức bậc hai và rút gọn biểu thức', [[1, 'Rút gọn biểu thức chứa căn'], [2, 'Bài toán phụ sau rút gọn: tìm x, so sánh, giá trị lớn nhất, nhỏ nhất']]),
         ch(52, 'Hệ phương trình bậc nhất hai ẩn', [[1, 'Giải hệ phương trình bậc nhất hai ẩn'], [2, 'Hệ phương trình chứa tham số']]),
@@ -79,6 +80,7 @@
         ch(58, 'Hình khối trong thực tiễn', [[1, 'Hình trụ, hình nón, hình cầu']])
       ] },
     { id: 'on-thi-thpt', grade: '12', title: 'Ôn thi tốt nghiệp THPT', name: 'Ôn thi tốt nghiệp THPT', kind: 'prep',
+      big: 'Ôn thi tốt nghiệp THPTQG', cardName: 'Theo cấu trúc đề mới từ 2025',
       desc: 'Ôn theo cấu trúc đề tốt nghiệp THPT mới: trắc nghiệm, đúng sai, trả lời ngắn. Đề thi thử chấm điểm ngay.',
       examsTitle: 'Đề thi thử tốt nghiệp THPT', exams: MOCK(10), chapters: [
         ch(51, 'Ứng dụng đạo hàm và khảo sát hàm số', [[1, 'Đơn điệu, cực trị, giá trị lớn nhất, nhỏ nhất'], [2, 'Tiệm cận và đọc đồ thị hàm số'], [3, 'Bài toán thực tế dùng đạo hàm']]),
