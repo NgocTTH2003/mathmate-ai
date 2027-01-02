@@ -469,8 +469,10 @@ a.lesson:hover h4{color:var(--violet-2)}
   .hero .lead{text-align:justify;text-justify:inter-word}
 }
 
-/* Toàn trang: nội dung rộng tối đa 1400px */
-:root{--wrap:1400px}
+/* Toàn trang: nội dung trải gần hết chiều ngang (màn 1920px còn lề 48px mỗi bên) */
+:root{--wrap:1920px}
+.wrap{padding:0 clamp(24px,2.5vw,48px)}
+.lesson-layout{padding-left:clamp(24px,2.5vw,48px);padding-right:clamp(24px,2.5vw,48px)}
 /* Trang chủ: tiêu đề đúng 2 dòng, cột chữ rộng hơn cột lời giải một chút */
 .hero .wrap{grid-template-columns:1.15fr .85fr}
 .hero-title{font-size:clamp(2.2rem,4.6vw,4.2rem)}
@@ -573,7 +575,7 @@ a[data-locked]::after{content:" (cần mua)";font-weight:500}
 /* ══════════ Trang bài học: bố cục 3 cột, lộ trình 4 bước ══════════ */
 .read-bar{position:fixed;top:0;left:0;right:0;height:3px;z-index:60;pointer-events:none}
 .read-bar i{display:block;height:100%;width:0;background:var(--grad);box-shadow:0 0 10px rgba(124,92,255,.7)}
-.lesson-layout.v2{grid-template-columns:240px minmax(0,1fr) 270px;gap:40px;max-width:1340px}
+.lesson-layout.v2{grid-template-columns:260px minmax(0,1fr) 290px;gap:48px;max-width:var(--wrap)}
 .lesson-layout.v2 .article{max-width:780px;width:100%;justify-self:center}
 .side h2{line-height:1.35}
 .side-back{margin-top:14px;padding-top:14px !important;border-top:1px solid var(--line);border-radius:0 !important;font-size:.86rem !important;color:var(--text-3) !important}
