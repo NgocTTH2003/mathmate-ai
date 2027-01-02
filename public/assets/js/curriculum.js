@@ -44,7 +44,7 @@
         ch(9, 'Tính xác suất theo định nghĩa cổ điển', [[26, 'Biến cố và định nghĩa cổ điển của xác suất'], [27, 'Thực hành tính xác suất theo định nghĩa cổ điển']])
       ] },
     { id: 'toan-11', grade: '11', title: 'Toán 11', name: 'Toán lớp 11', kind: 'grade',
-      desc: 'Lượng giác, dãy số, giới hạn, hàm số mũ và lôgarit, quan hệ vuông góc, xác suất, đạo hàm.',
+      desc: 'Nội dung gồm các chủ đề về lượng giác, dãy số, giới hạn, hàm số mũ và logarit, hình học không gian, xác suất, đạo hàm.',
       exams: SEMESTER, chapters: [
         ch(1, 'Hàm số lượng giác và phương trình lượng giác', [[1, 'Giá trị lượng giác của góc lượng giác'], [2, 'Công thức lượng giác'], [3, 'Hàm số lượng giác'], [4, 'Phương trình lượng giác cơ bản']]),
         ch(2, 'Dãy số. Cấp số cộng và cấp số nhân', [[5, 'Dãy số'], [6, 'Cấp số cộng'], [7, 'Cấp số nhân']]),
@@ -138,3 +138,4 @@
   window.MMCurriculum = { courses: COURSES, byId: BY_ID, data: C, roman: ROMAN, courseOf: courseOf, chapterName: chapterName,
     lessonsOf: lessonsOf, chapterLabel: chapterLabel, lessonLabel: lessonLabel };
 })();
+      

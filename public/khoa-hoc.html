@@ -122,8 +122,8 @@
   document.getElementById('course-body').hidden=false;
   document.getElementById('c-crumb').textContent=course.name;
   document.getElementById('c-title').textContent=course.name;
-  document.getElementById('c-desc').textContent=course.desc+(course.kind==='grade'?' Theo sách Kết nối tri thức với cuộc sống.':'');
-  document.getElementById('c-kind').textContent=course.kind==='prep'?'Khóa ôn thi':'Kết nối tri thức';
+  document.getElementById('c-desc').textContent=course.desc;
+  document.getElementById('c-kind').textContent=course.kind==='prep'?'Khóa ôn thi':'Chương trình theo sách Kết nối tri thức với cuộc sống';
   document.getElementById('de-kiem-tra').textContent=course.examsTitle||'Đề kiểm tra định kì';
   var nLessons=course.chapters.reduce(function(s,x){return s+x.lessons.length},0);
   function meta(open){
@@ -168,8 +168,8 @@
       if(!prep){if(bt)has++;items+=row(ICO.review,'Ôn tập chương. Bài tập cuối chương '+Cu.roman[c.n],examSub(bt,'Đang biên soạn'),examBtn(bt,'Ôn tập'));}
       open+=has;
       var total=c.lessons.length+(prep?1:2);
-      return '<details class="chapter"'+(ci===0?' open':'')+'><summary><span class="ch-num">'+(prep?c.n-50:c.n)+'</span><div><h3>'+esc(Cu.chapterName(c)+'. '+c.title)+'</h3><p>'+c.lessons.length+' bài'+(has?' · '+has+'/'+total+' mục đã có nội dung':'')+'</p></div>'+
-        (has?'<span class="pill pill-mint">Đang mở</span>':'<span class="free-tag lg">Miễn phí</span>')+CHEV+'</summary><ul class="lessons">'+items+'</ul></details>';
+      return '<details class="chapter"><summary><span class="ch-num">'+(prep?c.n-50:c.n)+'</span><div><h3>'+esc(Cu.chapterName(c)+'. '+c.title)+'</h3><p>'+c.lessons.length+' bài'+(has?' · '+has+'/'+total+' mục đã có nội dung':'')+'</p></div>'+
+        (has?'<span class="pill pill-mint">Đang mở</span>':'<span class="soon">Sắp ra mắt</span>')+CHEV+'</summary><ul class="lessons">'+items+'</ul></details>';
     }).join('');
     document.getElementById('chapters').innerHTML=html;
     var ex='<ul class="lessons">'+course.exams.map(function(e){
